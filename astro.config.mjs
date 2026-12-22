@@ -12,19 +12,21 @@ export default defineConfig({
   },
 
   // Variable fonts served by the site itself. Licences (SIL OFL 1.1) in public/licenses/.
+  // "Site Serif" is Merriweather cut down to Latin characters: its licence reserves the original
+  // name for unmodified files, so this copy has another name, here and inside the files.
   fonts: [
     {
       provider: fontProviders.local(),
-      name: 'Merriweather',
-      cssVariable: '--font-merriweather',
+      name: 'Site Serif',
+      cssVariable: '--font-site-serif',
       fallbacks: ['Georgia', 'serif'],
       options: {
         variants: [
-          { weight: '300 900', style: 'normal', src: ['./src/assets/fonts/merriweather.woff2'] },
+          { weight: '300 900', style: 'normal', src: ['./src/assets/fonts/site-serif.woff2'] },
           {
             weight: '300 900',
             style: 'italic',
-            src: ['./src/assets/fonts/merriweather-italic.woff2'],
+            src: ['./src/assets/fonts/site-serif-italic.woff2'],
           },
         ],
       },
