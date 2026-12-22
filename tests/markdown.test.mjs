@@ -25,6 +25,15 @@ test('wide tables and formulas scroll by themselves, named in the language of th
   assert.match(en, /aria-label="Formula"/);
 });
 
-test('a price in the text is not taken for a formula when escaped', async () => {
-  assert.doesNotMatch(await html('De \\$5 a \\$10.'), /katex/);
+test('money is never taken for a formula', async () => {
+  for (const text of [
+    'De R$ 5 a R$ 10.',
+    'De R$5 a R$10.',
+    'De US$5 a US$10.',
+    'From $5 to $10.',
+  ]) {
+    await assert.rejects(html(text), /became a formula/, text);
+  }
+  assert.doesNotMatch(await html('De R\\$ 5 a R\\$ 10. Só um R$ 7 também vale.'), /katex/);
+  assert.match(await html('Seja ($x$) e **$y$**, com $ z $.'), /katex/);
 });

@@ -1,0 +1,15 @@
+---
+// Several notes share the home page, and each may have footnotes or headings with the same ids.
+// This puts the name of the post in front of them, and in the links that point to them.
+interface Props {
+  prefix: string;
+}
+
+const { prefix } = Astro.props;
+const html = (await Astro.slots.render('default')).replace(
+  /( id="| href="#| aria-describedby=")(?=[^"])/g,
+  `$1${prefix}-`,
+);
+---
+
+<Fragment set:html={html} />

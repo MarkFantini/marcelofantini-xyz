@@ -3,8 +3,9 @@ import { render } from 'astro:content';
 
 import { SITE_NAME, site, type Lang } from '../i18n/site';
 import Base from '../layouts/base.astro';
-import { forLang, formatDate, getPosts, isoDate } from '../lib/posts';
+import { forLang, formatDate, getPosts, isoDate, postName } from '../lib/posts';
 import MathStyle from './math-style.astro';
+import UniqueIds from './unique-ids.astro';
 
 interface Props {
   lang: Lang;
@@ -24,7 +25,11 @@ const notes = posts.filter(({ data }) => data.type === 'note').slice(0, MAX_NOTE
 const items = await Promise.all(
   posts
     .filter((post) => articles.includes(post) || notes.includes(post))
-    .map(async (post) => ({ ...post, Content: (await render(post.entry)).Content })),
+    .map(async (post) => ({
+      ...post,
+      name: postName(post),
+      Content: (await render(post.entry)).Content,
+    })),
 );
 ---
 
@@ -34,7 +39,7 @@ const items = await Promise.all(
   {
     items.length > 0 && (
       <ul class="post-list">
-        {items.map(({ data, path, lang: postLang, isExample, slug, Content }) => {
+        {items.map(({ data, path, lang: postLang, isExample, slug, name, Content }) => {
           const date = <time datetime={isoDate(data.date)}>{formatDate(data.date, lang)}</time>;
           // The tags are in the language of the page, even when the post is not.
           const tags = [postLang !== lang && t.onlyInOther, isExample && t.exampleTag].filter(
@@ -73,10 +78,18 @@ const items = await Promise.all(
                     <b>{data.title}</b>
                   </p>
                 )}
-                {data.summary ? <p>{data.summary}</p> : <Content />}
+                {data.summary ? (
+                  <p>{data.summary}</p>
+                ) : (
+                  <UniqueIds prefix={slug}>
+                    <Content />
+                  </UniqueIds>
+                )}
               </div>
               <p class="note-open">
-                <a href={path}>{t.openNote}</a>
+                <a href={path} aria-label={`${t.openNote}: ${name}`}>
+                  {t.openNote}
+                </a>
               </p>
             </li>
           );

@@ -200,95 +200,101 @@
     margin-top: 0.7rem;
   }
 
-  .prose ul,
-  .prose ol {
+  /* From here on, also for notes shown in full on the home page. */
+  .prose,
+  .note-text {
+    overflow-wrap: break-word;
+  }
+
+  :is(.prose, .note-text) ul,
+  :is(.prose, .note-text) ol {
     padding-left: 1.3rem;
   }
 
-  .prose ul {
+  :is(.prose, .note-text) ul {
     list-style: square;
   }
 
-  .prose ol {
+  :is(.prose, .note-text) ol {
     list-style: decimal;
   }
 
-  .prose li > :is(ul, ol) {
+  :is(.prose, .note-text) li > :is(ul, ol) {
     margin-top: 0.5rem;
   }
 
   /* No box and no rule at the side: only the note has a box. */
-  .prose blockquote {
+  :is(.prose, .note-text) blockquote {
     padding-left: 1.6rem;
     color: var(--color-muted);
     font-style: italic;
   }
 
-  .prose blockquote > * + * {
+  :is(.prose, .note-text) blockquote > * + * {
     margin-top: 1rem;
   }
 
-  .prose hr {
+  :is(.prose, .note-text) hr {
     width: 4rem;
     border-color: var(--color-rule);
   }
 
-  .prose :not(pre) > code,
-  .prose pre {
+  :is(.prose, .note-text) :not(pre) > code,
+  :is(.prose, .note-text) pre {
     font-family: ui-monospace, 'Cascadia Code', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
     font-size: 0.86em;
   }
 
-  .prose pre {
+  :is(.prose, .note-text) pre {
     padding-left: 1.6rem;
     overflow-x: auto;
     line-height: 1.6;
   }
 
-  .prose .scroll {
+  :is(.prose, .note-text) .scroll {
     display: block;
     overflow: auto hidden;
   }
 
-  .prose table {
+  :is(.prose, .note-text) table {
     min-width: 100%;
     font: 400 0.92rem/1.5 var(--font-ui);
     word-spacing: 0.09em;
   }
 
-  .prose :is(th, td) {
+  :is(.prose, .note-text) :is(th, td) {
     padding: 0.55rem 1.2rem 0.55rem 0;
     border-bottom: 1px solid color-mix(in srgb, var(--color-rule) 45%, transparent);
     text-align: left;
     vertical-align: top;
   }
 
-  .prose :is(th, td):last-child {
+  :is(.prose, .note-text) :is(th, td):last-child {
     padding-right: 0;
   }
 
-  .prose :is(th, td) .katex {
+  :is(.prose, .note-text) :is(th, td) .katex {
     white-space: nowrap;
   }
 
-  .prose th {
+  :is(.prose, .note-text) th {
     border-bottom-color: var(--color-rule);
     font-weight: 600;
   }
 
-  .prose :is(th, td)[align='right'] {
+  :is(.prose, .note-text) :is(th, td)[align='right'] {
     text-align: right;
   }
 
-  .prose :is(th, td)[align='center'] {
+  :is(.prose, .note-text) :is(th, td)[align='center'] {
     text-align: center;
   }
 
-  .prose li + li {
+  :is(.prose, .note-text) li + li {
     margin-top: 0.5rem;
   }
 
-  .prose li::marker {
+  :is(.prose, .note-text) li::marker {
     color: var(--color-rule);
   }
 }

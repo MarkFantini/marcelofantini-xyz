@@ -37,7 +37,7 @@ const sentences = await Promise.all(
       const body = (await readFile(path.join(examples, file), 'utf8')).split(/^---$/m)[2];
       return body
         .trim()
-        .split(/[$`\n]/)[0]
+        .split(/[$`[\n]/)[0]
         .trim();
     }),
 );
@@ -83,6 +83,15 @@ describe('preview of a branch', () => {
     const en = await preview.read('en/index.html');
     assert.match(en, /10 Dec 2026<\/time>\s*, in Portuguese/);
     assert.ok(!preview.files.includes(path.join('pt', 'only-in-english', 'index.html')));
+  });
+
+  test('gives every id on the home page a single owner', async () => {
+    const pt = await preview.read('pt/index.html');
+    const ids = [...pt.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id);
+    assert.ok(ids.some((id) => id.startsWith('nota-com-formula-')));
+    assert.deepEqual(ids, [...new Set(ids)]);
+    for (const [, target] of pt.matchAll(/ href="#([^"]+)"/g))
+      assert.ok(ids.includes(target), target);
   });
 
   test('shows only the five newest notes on the home page', async () => {
