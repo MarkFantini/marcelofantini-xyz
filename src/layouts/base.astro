@@ -1,0 +1,79 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import PostHog from '../components/posthog.astro';
+import { SITE_NAME, otherLang, site, type Lang, type Page } from '../i18n/site';
+
+interface Props {
+  lang: Lang;
+  /** Page being shown. The error page has no address of its own, so it leaves this out. */
+  page?: Page;
+  title?: string;
+  description?: string;
+}
+
+const { lang, page, title, description } = Astro.props;
+const t = site[lang];
+const other = otherLang(lang);
+const isHome = page === 'home';
+---
+
+<!doctype html>
+<html lang={t.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} · ${SITE_NAME}` : SITE_NAME}</title>
+    {description && <meta name="description" content={description} />}
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a1b16" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <Font
+      cssVariable="--font-merriweather-sans"
+      preload={[{ weight: '300 800', style: 'normal' }]}
+    />
+    <Font
+      cssVariable="--font-merriweather"
+      preload={isHome ? false : [{ weight: '300 900', style: 'normal' }]}
+    />
+    <PostHog />
+  </head>
+  <body>
+    <a class="skip-link" href="#content">{t.skip}</a>
+    <header class="site-header">
+      {/* On the home page the name is the heading, so it is not repeated here. */}
+      {
+        !isHome && (
+          <a class="site-name" href={t.path.home}>
+            {SITE_NAME}
+          </a>
+        )
+      }
+      {
+        page && (
+          <a
+            class="site-lang"
+            href={site[other].path[page]}
+            lang={site[other].htmlLang}
+            hreflang={site[other].htmlLang}
+          >
+            {site[other].name}
+          </a>
+        )
+      }
+    </header>
+    <main id="content" tabindex="-1"><slot /></main>
+    <footer class="site-footer">
+      <a href={t.path.privacy} aria-current={page === 'privacy' ? 'page' : undefined}>{t.privacy}</a
+      >
+      {
+        !page && (
+          <a href={site[other].path.privacy} lang={site[other].htmlLang}>
+            {site[other].privacy}
+          </a>
+        )
+      }
+    </footer>
+  </body>
+</html>

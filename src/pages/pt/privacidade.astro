@@ -1,0 +1,48 @@
+---
+import Base from '../../layouts/base.astro';
+---
+
+<Base
+  lang="pt"
+  page="privacy"
+  title="Privacidade"
+  description="O que este site mede sobre as visitas e o que ele não faz."
+>
+  <article class="prose">
+    <h1>Privacidade</h1>
+    <p>
+      Este site conta as visitas para saber quais páginas são lidas e se abrem rápido. Ele não usa
+      cookies e não guarda nada no seu navegador.
+    </p>
+
+    <h2>O que é medido</h2>
+    <p>
+      A medição é feita pelo PostHog, um serviço de estatísticas, em servidores nos Estados Unidos.
+      A cada página aberta, ele recebe:
+    </p>
+    <ul>
+      <li>o endereço da página, a hora e o site de onde você veio;</li>
+      <li>quanto tempo a página ficou aberta e até onde você rolou;</li>
+      <li>a rapidez com que a página abriu e respondeu;</li>
+      <li>
+        o navegador, o sistema, o tipo de aparelho, o tamanho da tela, o idioma e o fuso horário.
+      </li>
+    </ul>
+    <p>
+      O PostHog calcula nos servidores dele um código que serve só para contar visitantes. O site
+      não cria um perfil seu, não grava a tela e não registra onde você clica nem o que você digita.
+    </p>
+
+    <h2>Quem mais recebe dados</h2>
+    <p>
+      As páginas são entregues pela Cloudflare. O seu endereço IP chega a ela e ao PostHog junto com
+      cada pedido do navegador. As fontes vêm deste próprio site.
+    </p>
+
+    <h2>Se você não quiser ser contado</h2>
+    <p>
+      Bloqueie o endereço posthog.com com uma extensão ou desligue o JavaScript. As páginas
+      continuam funcionando.
+    </p>
+  </article>
+</Base>

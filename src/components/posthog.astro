@@ -1,7 +1,8 @@
 ---
-// PostHog analytics without cookies: page views and page leaves (for time on page) only,
-// nothing stored in the browser.
+// PostHog analytics without cookies: page views, page leaves (for time on page) and web vitals (for
+// page speed) only, nothing stored in the browser.
 // The loader is PostHog's official snippet: https://posthog.com/docs/libraries/js
+// One change: `p.async` is off, so the library runs after the web vitals script requested before it.
 // Events are dropped unless "Enable cookieless tracking" is on in the PostHog project
 // (Settings > Project > Web analytics).
 ---
@@ -28,7 +29,7 @@
         }
         (((p = t.createElement('script')).type = 'text/javascript'),
           (p.crossOrigin = 'anonymous'),
-          (p.async = !0),
+          (p.async = !1),
           (p.src =
             s.api_host.replace('.i.posthog.com', '-assets.i.posthog.com') + '/static/array.js'),
           (r = t.getElementsByTagName('script')[0]).parentNode.insertBefore(p, r));
@@ -66,8 +67,17 @@
       }),
       (e.__SV = 1));
   })(document, window.posthog || []);
-  // Local runs are not visits.
-  if (!['localhost', '127.0.0.1'].includes(location.hostname)) {
+  // Only the public address counts as a visit: local runs and preview links send nothing.
+  if (['marcelofantini.xyz', 'www.marcelofantini.xyz'].includes(location.hostname)) {
+    // PostHog's own web vitals script. It is requested here because PostHog may not load extra
+    // scripts by itself (see below); once it has run, the library finds it and uses it.
+    const vitals = document.createElement('script');
+    vitals.crossOrigin = 'anonymous';
+    vitals.async = false;
+    vitals.src =
+      (apiHost || '').replace('.i.posthog.com', '-assets.i.posthog.com') + '/static/web-vitals.js';
+    document.head.append(vitals);
+
     posthog.init(apiKey || '', {
       api_host: apiHost || '',
       defaults: '2026-08-30',
@@ -79,7 +89,12 @@
       rageclick: false,
       capture_dead_clicks: false,
       capture_heatmaps: false,
-      capture_performance: false,
+      // Speed only: not which element of the page each number came from.
+      capture_performance: {
+        web_vitals: true,
+        web_vitals_attribution: false,
+        network_timing: false,
+      },
       capture_exceptions: false,
       disable_session_recording: true,
       disable_surveys: true,
