@@ -15,10 +15,5 @@ import PostHog from '../components/posthog.astro';
   </head>
   <body>
     <h1>Astro</h1>
-    <script is:inline>
-      document.addEventListener('DOMContentLoaded', function () {
-        window.posthog?.capture('home_page_viewed');
-      });
-    </script>
   </body>
 </html>
