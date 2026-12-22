@@ -1,5 +1,6 @@
 ---
-// PostHog analytics without cookies: page views only, nothing stored in the browser.
+// PostHog analytics without cookies: page views and page leaves (for time on page) only,
+// nothing stored in the browser.
 // The loader is PostHog's official snippet: https://posthog.com/docs/libraries/js
 // Events are dropped unless "Enable cookieless tracking" is on in the PostHog project
 // (Settings > Project > Web analytics).
@@ -73,7 +74,7 @@
       cookieless_mode: 'always',
       person_profiles: 'never',
       capture_pageview: 'history_change',
-      capture_pageleave: false,
+      capture_pageleave: true,
       autocapture: false,
       rageclick: false,
       capture_dead_clicks: false,
