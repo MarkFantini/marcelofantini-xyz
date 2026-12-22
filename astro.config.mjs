@@ -1,9 +1,12 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
 
+import { unified } from '@astrojs/markdown-remark';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
+
+import { markdownOptions } from './src/lib/markdown.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -52,6 +55,12 @@ export default defineConfig({
       },
     },
   ],
+
+  markdown: {
+    processor: unified(markdownOptions),
+    // Colours come from global.css: comments are muted, everything else is plain text.
+    shikiConfig: { theme: 'css-variables' },
+  },
 
   integrations: [react(), mdx()],
 });
