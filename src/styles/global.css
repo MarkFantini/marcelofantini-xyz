@@ -251,6 +251,11 @@
     line-height: 1.6;
   }
 
+  :is(.prose, .note-text) .footnotes h2 {
+    margin-bottom: 0.4rem;
+    font: 700 0.92rem/1.5 var(--font-ui);
+  }
+
   :is(.prose, .note-text) .scroll {
     display: block;
     overflow: auto hidden;

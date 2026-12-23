@@ -8,8 +8,13 @@ import remarkMath from 'remark-math';
 /** @typedef {{ type: string, value?: string, tagName?: string, properties?: Record<string, unknown>, children?: Node[] }} Node */
 
 const LABELS = {
-  pt: { table: 'Tabela', math: 'Fórmula' },
-  en: { table: 'Table', math: 'Formula' },
+  pt: {
+    table: 'Tabela',
+    math: 'Fórmula',
+    footnotes: 'Notas de rodapé',
+    back: 'Voltar à referência',
+  },
+  en: { table: 'Table', math: 'Formula', footnotes: 'Footnotes', back: 'Back to reference' },
 };
 
 /**
@@ -52,6 +57,32 @@ function failOnMathError() {
   };
 }
 
+/** @param {File} file */
+const labelsOf = (file) => (/en\.mdx?$/.test(file.path ?? '') ? LABELS.en : LABELS.pt);
+
+/** The heading of the footnotes and the links back to the text come in English only. */
+function translateFootnotes() {
+  /** @param {Node} tree @param {File} file */
+  return (tree, file) => {
+    const labels = labelsOf(file);
+    /** @param {Node} node */
+    const visit = (node) => {
+      const { properties } = node;
+      if (properties?.id === 'footnote-label') {
+        node.children = [{ type: 'text', value: labels.footnotes }];
+      }
+      if (properties && 'dataFootnoteBackref' in properties) {
+        properties.ariaLabel = String(properties.ariaLabel).replace(
+          'Back to reference',
+          labels.back,
+        );
+      }
+      node.children?.forEach(visit);
+    };
+    visit(tree);
+  };
+}
+
 /**
  * Wide tables and formulas scroll inside their own space, so the page never scrolls sideways.
  * The box can be focused, for people who scroll with the keyboard.
@@ -59,7 +90,7 @@ function failOnMathError() {
 function scrollableBlocks() {
   /** @param {Node} tree @param {File} file */
   return (tree, file) => {
-    const labels = /en\.mdx?$/.test(file.path ?? '') ? LABELS.en : LABELS.pt;
+    const labels = labelsOf(file);
     /** @param {Node} node */
     const visit = (node) => {
       node.children = node.children?.map((child) => {
@@ -89,5 +120,5 @@ function scrollableBlocks() {
 /** Options of `unified()` from `@astrojs/markdown-remark`. */
 export const markdownOptions = {
   remarkPlugins: [remarkMath, failOnMoney],
-  rehypePlugins: [rehypeKatex, failOnMathError, scrollableBlocks],
+  rehypePlugins: [rehypeKatex, failOnMathError, translateFootnotes, scrollableBlocks],
 };
