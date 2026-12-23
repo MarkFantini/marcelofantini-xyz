@@ -18,5 +18,17 @@ export default [
   ...tseslint.configs.recommended,
   ...astro.configs.recommended,
   jsxA11y.flatConfigs.recommended,
+  {
+    // Scripts that go to the page as they are.
+    files: ['src/scripts/*.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: Object.fromEntries(
+        ['document', 'location', 'addEventListener', 'getComputedStyle', 'matchMedia'].map(
+          (name) => [name, 'readonly'],
+        ),
+      ),
+    },
+  },
   prettier,
 ];

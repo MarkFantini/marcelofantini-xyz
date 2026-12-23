@@ -6,7 +6,7 @@ date: 2026-12-20
 updated: 2026-12-22
 ---
 
-Draw a rectangle of area 2, with sides 1 and 2. We want a square of the same area, because its side is $\sqrt{2}$. The rectangle is too long, so we replace one side with the average of the two: $1.5$. To keep the area, the other side becomes $2/1.5$.
+Draw a rectangle of area 2, with sides 1 and 2. We want a square of the same area, because its side is $\sqrt{2}$. The rectangle is too long, so we replace one side with the average of the two: $1.5$. To keep the area, the other side becomes $2/1.5$.[^sides]
 
 The new rectangle already looks like a square. Repeat the step and the difference between the sides is too small to see.
 
@@ -18,7 +18,7 @@ $$
 x_{n+1} = \frac{1}{2}\left(x_n + \frac{a}{x_n}\right)
 $$
 
-This is Newton's method applied to $f(x) = x^2 - a$.
+This is Newton's method applied to $f(x) = x^2 - a$.[^tablet]
 
 ## Four steps are enough
 
@@ -44,3 +44,9 @@ root(2)
 |    4 | 1.414213562… |             11 |
 
 The starting point matters little, as long as it is positive.
+
+[^sides]: The sides are now 1.5 and 1.333…, much closer to each other than 1 and 2.
+
+[^tablet]: **The tablet YBC 7289**
+
+    A much older Babylonian tablet, YBC 7289, already had $\sqrt{2}$ with an error of less than one millionth.

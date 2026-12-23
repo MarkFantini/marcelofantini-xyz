@@ -5,6 +5,7 @@ import { SITE_NAME, site, type Lang } from '../i18n/site';
 import Base from '../layouts/base.astro';
 import { forLang, formatDate, getPosts, isoDate, postName } from '../lib/posts';
 import MathStyle from './math-style.astro';
+import SideNotes from './side-notes.astro';
 import UniqueIds from './unique-ids.astro';
 
 interface Props {
@@ -35,6 +36,7 @@ const items = await Promise.all(
 
 <Base lang={lang} page="home" noindex={items.some((post) => post.isExample)}>
   <MathStyle slot="head" posts={notes} />
+  <SideNotes slot="head" posts={notes.filter(({ data }) => !data.summary)} />
   <h1 class="home-name">{SITE_NAME}</h1>
   {
     items.length > 0 && (
@@ -136,27 +138,6 @@ const items = await Promise.all(
     word-spacing: 0.09em;
   }
 
-  /* The numbered box of the side notes, with the word in place of the number. */
-  .note-tab {
-    display: flex;
-    border-bottom: 1px solid var(--color-rule);
-    color: var(--color-note);
-    font: 600 0.86rem/1.3 var(--font-ui);
-    word-spacing: 0.09em;
-  }
-
-  .note-tab b {
-    padding: 0.28rem 0.6rem;
-    border: 1px solid var(--color-rule);
-    border-bottom: 0;
-    background: var(--color-note-box);
-    font-weight: 700;
-  }
-
-  .note-tab span {
-    padding: 0.32rem 0 0.28rem 0.6rem;
-  }
-
   .note-text,
   .note-open {
     margin-top: 0.6rem;
@@ -167,14 +148,6 @@ const items = await Promise.all(
 
   .note-text > :global(* + *) {
     margin-top: 0.6rem;
-  }
-
-  /* The square that ends the note. The word joiner keeps it on the line of the last word. */
-  .note-text > :global(p:last-child)::after {
-    padding-left: 0.95em;
-    background: linear-gradient(var(--color-rule), var(--color-rule)) right 55% / 0.5em 0.5em
-      no-repeat;
-    content: '\2060';
   }
 
   @media (width >= 64rem) {

@@ -4,6 +4,8 @@
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 
+import { checkNotes, figures, markBareLinks, sideNotes } from './side-notes.mjs';
+
 /** @typedef {{ path?: string, messages: { source?: string, line?: number, reason: string, cause?: unknown }[] }} File */
 /** @typedef {{ type: string, value?: string, tagName?: string, properties?: Record<string, unknown>, children?: Node[] }} Node */
 
@@ -11,10 +13,10 @@ const LABELS = {
   pt: {
     table: 'Tabela',
     math: 'Fórmula',
-    footnotes: 'Notas de rodapé',
-    back: 'Voltar à referência',
+    note: 'Nota',
+    back: 'Voltar ao texto da nota',
   },
-  en: { table: 'Table', math: 'Formula', footnotes: 'Footnotes', back: 'Back to reference' },
+  en: { table: 'Table', math: 'Formula', note: 'Note', back: 'Back to the text of note' },
 };
 
 /**
@@ -57,31 +59,58 @@ function failOnMathError() {
   };
 }
 
-/** @param {File} file */
-const labelsOf = (file) => (/en\.mdx?$/.test(file.path ?? '') ? LABELS.en : LABELS.pt);
-
-/** The heading of the footnotes and the links back to the text come in English only. */
-function translateFootnotes() {
-  /** @param {Node} tree @param {File} file */
-  return (tree, file) => {
-    const labels = labelsOf(file);
-    /** @param {Node} node */
-    const visit = (node) => {
-      const { properties } = node;
-      if (properties?.id === 'footnote-label') {
-        node.children = [{ type: 'text', value: labels.footnotes }];
-      }
-      if (properties && 'dataFootnoteBackref' in properties) {
-        properties.ariaLabel = String(properties.ariaLabel).replace(
-          'Back to reference',
-          labels.back,
-        );
-      }
-      node.children?.forEach(visit);
-    };
-    visit(tree);
+/**
+ * A line may break after a formula, which would leave the full stop, or the number of a note, alone
+ * at the start of the next one. Keeps them together. A formula long enough to break is left as is.
+ */
+function keepTogether() {
+  /** @param {Node} node @param {string} name @returns {Node[]} */
+  const findAll = (node, name) => {
+    const classes = node.properties?.className;
+    const found = Array.isArray(classes) && classes.includes(name) ? [node] : [];
+    return [...found, ...(node.children ?? []).flatMap((child) => findAll(child, name))];
   };
+  /** @param {Node} node */
+  const visit = (node) => {
+    const classes = node.properties?.className;
+    if (!node.children || (Array.isArray(classes) && classes.includes('katex-display'))) return;
+    /** @type {Node[]} */
+    const children = [];
+    const rest = [...node.children];
+    for (let child = rest.shift(); child; child = rest.shift()) {
+      const isMath =
+        findAll(child, 'katex')[0] === child && findAll(child, 'katex-base').length === 1;
+      if (!isMath) {
+        visit(child);
+        children.push(child);
+        continue;
+      }
+      const group = [child];
+      const mark = rest[0]?.type === 'text' && rest[0].value?.match(/^[.,;:!?)\]”’]+/)?.[0];
+      if (mark) {
+        group.push({ type: 'text', value: mark });
+        rest[0] = { ...rest[0], value: rest[0].value?.slice(mark.length) };
+        if (!rest[0].value) rest.shift();
+      }
+      while (rest[0]?.tagName === 'sup') group.push(/** @type {Node} */ (rest.shift()));
+      children.push(
+        group.length === 1
+          ? child
+          : {
+              type: 'element',
+              tagName: 'span',
+              properties: { className: ['together'] },
+              children: group,
+            },
+      );
+    }
+    node.children = children;
+  };
+  return visit;
 }
+
+/** @param {{ path?: string }} file */
+const labelsOf = (file) => (/en\.mdx?$/.test(file.path ?? '') ? LABELS.en : LABELS.pt);
 
 /**
  * Wide tables and formulas scroll inside their own space, so the page never scrolls sideways.
@@ -119,6 +148,14 @@ function scrollableBlocks() {
 
 /** Options of `unified()` from `@astrojs/markdown-remark`. */
 export const markdownOptions = {
-  remarkPlugins: [remarkMath, failOnMoney],
-  rehypePlugins: [rehypeKatex, failOnMathError, translateFootnotes, scrollableBlocks],
+  remarkPlugins: [remarkMath, failOnMoney, checkNotes],
+  rehypePlugins: [
+    rehypeKatex,
+    failOnMathError,
+    keepTogether,
+    () => sideNotes(labelsOf),
+    figures,
+    markBareLinks,
+    scrollableBlocks,
+  ],
 };
