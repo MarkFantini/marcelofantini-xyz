@@ -1,0 +1,13 @@
+---
+import type { Post } from '../lib/posts';
+import script from '../scripts/side-notes.js?raw';
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+
+{/* Inline in the head: closed notes must not flash open while the page loads. */}
+{posts.some(({ entry }) => entry.body?.includes('[^')) && <script is:inline set:html={script} />}

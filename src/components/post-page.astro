@@ -5,6 +5,7 @@ import { site } from '../i18n/site';
 import Base from '../layouts/base.astro';
 import { formatDate, isoDate, postName, readingMinutes, type Post } from '../lib/posts';
 import MathStyle from './math-style.astro';
+import SideNotes from './side-notes.astro';
 
 interface Props {
   post: Post;
@@ -29,6 +30,7 @@ const name = postName(post);
   noindex={post.isExample}
 >
   <MathStyle slot="head" posts={[post]} />
+  <SideNotes slot="head" posts={[post]} />
   <article>
     <header class="post-header">
       {post.isExample && <p class="post-example">{t.example}</p>}

@@ -29,6 +29,9 @@ async function build(branch) {
 }
 
 const slugs = await readdir(examples);
+const pictures = (await readdir(examples, { recursive: true })).filter((file) =>
+  /\.(jpe?g|png|webp|avif|svg)$/.test(file),
+);
 // Every file of an example, by the body of the text: it must not leak even without its address.
 const sentences = await Promise.all(
   (await readdir(examples, { recursive: true }))
@@ -100,7 +103,7 @@ describe('preview of a branch', () => {
 
   test('shows only the five newest notes on the home page', async () => {
     const pt = await preview.read('pt/index.html');
-    assert.equal(pt.match(/class="note-tab"/g)?.length, 5);
+    assert.equal(pt.match(/<li class="note"/g)?.length, 5);
     assert.doesNotMatch(pt, /nota-antiga/);
   });
 });
@@ -118,6 +121,10 @@ for (const [name, branch] of [
       assert.ok(!site.text.includes(slug), slug);
     }
     for (const sentence of sentences) assert.ok(!site.text.includes(sentence), sentence);
+    for (const picture of pictures) {
+      const { name } = path.parse(picture);
+      assert.ok(!site.files.some((f) => path.basename(f).startsWith(name)), picture);
+    }
     assert.doesNotMatch(site.text, /class="post-example"/);
   });
 }

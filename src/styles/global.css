@@ -34,7 +34,7 @@
   --note-gap: 4.5rem;
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root {
     --color-page: #1a1b16;
     --color-ink: #e6e6dc;
@@ -106,7 +106,8 @@
     font-size: 1.4rem;
   }
 
-  p {
+  p,
+  .p {
     text-wrap: pretty;
   }
 }
@@ -174,6 +175,7 @@
 
   /* Running text: air between paragraphs, one column. */
   .prose {
+    display: flow-root; /* a long note at the end does not run over what comes next */
     max-width: var(--text-width);
     margin-top: 2.6rem;
   }
@@ -251,11 +253,6 @@
     line-height: 1.6;
   }
 
-  :is(.prose, .note-text) .footnotes h2 {
-    margin-bottom: 0.4rem;
-    font: 700 0.92rem/1.5 var(--font-ui);
-  }
-
   :is(.prose, .note-text) .scroll {
     display: block;
     overflow: auto hidden;
@@ -301,6 +298,255 @@
 
   :is(.prose, .note-text) li::marker {
     color: var(--color-rule);
+  }
+}
+
+@layer components {
+  /* The numbered box: a side note in a text, or a short note on the home page. */
+  .note-tab {
+    display: flex;
+    border-bottom: 1px solid var(--color-rule);
+    color: var(--color-note);
+    font: 600 0.86rem/1.3 var(--font-ui);
+    word-spacing: 0.09em;
+  }
+
+  .note-tab > :first-child {
+    flex: none;
+    padding: 0.28rem 0.6rem;
+    border: 1px solid var(--color-rule);
+    border-bottom: 0;
+    background: var(--color-note-box);
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .note-tab > span {
+    padding: 0.32rem 0 0.28rem 0.6rem;
+  }
+
+  .note-tab .note-back {
+    position: relative;
+    align-self: flex-start;
+  }
+
+  .together {
+    white-space: nowrap;
+  }
+
+  /* Larger area to tap than what is seen. */
+  .note-ref::after,
+  .note-back::after {
+    position: absolute;
+    inset: -0.75rem -0.6rem;
+    content: '';
+  }
+
+  .note-ref {
+    position: relative;
+    margin-left: 0.3em;
+    padding: 0.16em 0.4em 0.2em;
+    border: 1px solid var(--color-rule);
+    background: var(--color-note-box);
+    color: var(--color-note);
+    font: 700 0.7rem/1 var(--font-ui);
+    text-decoration: none;
+    vertical-align: 0.32em;
+  }
+
+  .note-ref:hover,
+  .note-back:hover {
+    text-decoration: underline;
+  }
+
+  .note-ref[aria-expanded='true'] {
+    background: var(--color-note);
+    color: var(--color-page);
+  }
+
+  /* Under the line of its number. As a float, it does not cut the sentence that goes on. */
+  .side-note {
+    float: left;
+    clear: both;
+    width: 100%;
+    margin: 0.9rem 0 1.1rem;
+    color: var(--color-ink);
+    font: 400 0.86rem/1.6 var(--font-ui);
+    font-style: normal;
+    word-spacing: 0.09em;
+    text-align: left;
+  }
+
+  :where(.notes-close) .side-note:where(:not(.open)) {
+    display: none;
+  }
+
+  /* After a title, a table or an image there is no sentence to go on: a plain block. */
+  :is(.prose, .note-text, figure) > .side-note {
+    float: none;
+  }
+
+  /* What holds a note grows with it, or the next block would be squeezed beside the note. */
+  .p,
+  figcaption {
+    display: flow-root;
+  }
+
+  .side-note > * + * {
+    margin-top: 0.6rem;
+  }
+
+  /* The square that ends a note. The word joiner keeps it on the line of the last word. */
+  :is(.side-note, .note-text) > :is(p, .p):last-child:not(.note-tab)::after {
+    padding-left: 0.95em;
+    background: linear-gradient(var(--color-rule), var(--color-rule)) right 55% / 0.5em 0.5em
+      no-repeat;
+    content: '\2060';
+  }
+
+  /* The note opens after the caption, so the caption stays with the image. */
+  figure {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .prose > figure {
+    margin-block: 2.6rem;
+  }
+
+  figure > .side-note {
+    order: 1;
+  }
+
+  figure > img {
+    align-self: flex-start;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: min(85vh, 42rem);
+  }
+
+  .image-refs {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.6rem;
+    display: flex;
+    gap: 0.9rem;
+  }
+
+  .image-refs .note-ref {
+    margin: 0;
+    padding: 0.35em 0.6em 0.4em;
+    font-size: 0.86rem;
+  }
+
+  figcaption {
+    padding-top: 0.9rem;
+    color: var(--color-muted);
+    font: 400 0.86rem/1.55 var(--font-ui);
+    word-spacing: 0.09em;
+  }
+
+  /* Beside the line of its number. Each note clears the one before, so they never overlap. */
+  @media screen and (width >= 64rem) {
+    .prose .side-note {
+      display: block;
+      float: right;
+      clear: right;
+      width: var(--note-width);
+      margin: -0.1rem calc(-1 * (var(--note-width) + var(--note-gap))) 2rem 0;
+    }
+
+    /* The notes are in the margin, so nothing has to grow. */
+    .prose .p,
+    .prose figcaption {
+      display: block;
+    }
+
+    /* Safari puts the mark of an item with a note in the middle of its text, so draw it here. */
+    .prose li:has(> .p > .side-note) {
+      position: relative;
+      list-style: none;
+    }
+
+    .prose li:has(> .p > .side-note)::before {
+      position: absolute;
+      right: calc(100% + 0.5em);
+      color: var(--color-rule);
+      content: counter(list-item) '.';
+    }
+
+    .prose ul > li:has(> .p > .side-note)::before {
+      top: 0.72em;
+      right: calc(100% + 0.6em);
+      width: 0.34em;
+      height: 0.34em;
+      background: var(--color-rule);
+      content: '';
+    }
+
+    .prose .note-ref[aria-expanded] {
+      background: var(--color-note-box);
+      color: var(--color-note);
+    }
+
+    .side-note:is(:target, :focus-within) .note-back {
+      background: var(--color-note);
+      color: var(--color-page);
+    }
+
+    .prose figure {
+      display: block;
+    }
+  }
+}
+
+@media print {
+  :root {
+    --color-ink: #000;
+    --color-muted: #333;
+    --color-link: #000;
+    --color-note: #000;
+    --color-note-box: #fff;
+  }
+
+  .site-header,
+  .site-footer,
+  .skip-link,
+  .post-back,
+  .note-open {
+    display: none;
+  }
+
+  .notes-close .side-note {
+    display: block;
+  }
+
+  .side-note,
+  figure,
+  tr {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  :is(.prose, .note-text) .scroll {
+    overflow: visible;
+  }
+
+  :is(.prose, .note-text) pre {
+    white-space: pre-wrap;
+  }
+
+  main a[href^='http']:not([data-bare])::after {
+    content: ' (' attr(href) ')';
+    overflow-wrap: anywhere;
   }
 }
 

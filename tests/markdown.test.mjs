@@ -37,13 +37,3 @@ test('money is never taken for a formula', async () => {
   assert.doesNotMatch(await html('De R\\$ 5 a R\\$ 10. Só um R$ 7 também vale.'), /katex/);
   assert.match(await html('Seja ($x$) e **$y$**, com $ z $.'), /katex/);
 });
-
-test('footnotes are named in the language of the post', async () => {
-  const markdown = 'Texto.[^1]\n\n[^1]: Nota.\n';
-  const pt = await html(markdown);
-  assert.match(pt, />Notas de rodapé<\/h2>/);
-  assert.match(pt, /aria-label="Voltar à referência 1"/);
-  const en = await html(markdown, '/posts/a/en.md');
-  assert.match(en, />Footnotes<\/h2>/);
-  assert.match(en, /aria-label="Back to reference 1"/);
-});
