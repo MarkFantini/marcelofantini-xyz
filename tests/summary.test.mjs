@@ -21,6 +21,11 @@ test('is the first paragraph, without marks or note numbers', async () => {
   assert.equal(text, 'Um texto com link, código <b> e fim.');
 });
 
+test('skips a picture and its caption', async () => {
+  const text = await excerpt('![Torre](torre.jpg)\n_Legenda._\n\nO texto da nota.');
+  assert.equal(text, 'O texto da nota.');
+});
+
 test('stops before the first formula', async () => {
   const start = 'Este começo tem letras bastantes para dizer algo';
   assert.equal(await excerpt(`${start}, $n^2$, e segue. E $x$ não.`), `${start}…`);

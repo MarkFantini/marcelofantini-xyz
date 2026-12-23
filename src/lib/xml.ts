@@ -1,4 +1,10 @@
-const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+/** By number, as feed readers disagree on `&amp;` and `&lt;` in titles. */
+const ENTITIES: Record<string, string> = {
+  '&': '&#x26;',
+  '<': '&#x3C;',
+  '>': '&#x3E;',
+  '"': '&#x22;',
+};
 
 /** Text inside an XML element or attribute. */
 export const escapeXml = (text: string) => text.replace(/[&<>"]/g, (char) => ENTITIES[char]);

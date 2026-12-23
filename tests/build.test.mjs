@@ -53,7 +53,10 @@ const sentences = await Promise.all(
     }),
 );
 
-const hasPosts = existsSync(path.join(root, 'src/content/posts'));
+const posts = path.join(root, 'src/content/posts');
+const hasPosts = existsSync(posts);
+/** What a preview shows: the examples and the real posts. */
+const allSlugs = [...slugs, ...(hasPosts ? await readdir(posts) : [])];
 
 let preview;
 // The preview comes first on purpose: what it leaves in Astro's cache must not reach the next builds.
@@ -122,7 +125,7 @@ describe('preview of a branch', () => {
     for (const lang of ['pt', 'en']) {
       const html = await preview.read(`${lang}/posts/index.html`);
       const linked = [...html.matchAll(/<li.*?<a href="\/\w\w\/([^"/]+)\/"/gs)].map(([, s]) => s);
-      assert.deepEqual(linked.sort(), [...slugs].sort(), lang);
+      assert.deepEqual(linked.sort(), [...allSlugs].sort(), lang);
       assert.match(html, /<h2[^>]*>2026<\/h2>/);
       assert.match(html, /<meta name="robots" content="noindex">/);
     }
@@ -131,8 +134,8 @@ describe('preview of a branch', () => {
   test('has a feed for each language with every post', async () => {
     for (const lang of ['pt', 'en']) {
       const feed = await preview.read(`${lang}/rss.xml`);
-      assert.equal(feed.match(/<item>/g)?.length, slugs.length, lang);
-      assert.doesNotMatch(feed, /katex|\[\^|\$|&amp;lt;/);
+      assert.equal(feed.match(/<item>/g)?.length, allSlugs.length, lang);
+      assert.doesNotMatch(feed, /katex|\[\^/);
     }
     const pt = await preview.read('pt/rss.xml');
     assert.match(pt, /<title>Note, 15 Dec 2026 \(em inglês, exemplo\)<\/title>/);

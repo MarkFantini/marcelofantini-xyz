@@ -17,6 +17,10 @@ const hasClass = (node, name) => {
 /** @param {Node} node */
 const isNoteNumber = (node) => node.properties?.dataFootnoteRef !== undefined;
 
+/** A picture, with its caption in the next line. @param {Node} paragraph */
+const isPicture = ({ children = [] }) =>
+  children.find((node) => node.type !== 'text' || node.value?.trim())?.tagName === 'img';
+
 /**
  * A paragraph as plain text, without note numbers. It ends with "…" before the first formula, at
  * the maximum length, or where a colon announces something that is not here.
@@ -43,14 +47,14 @@ function plainText(paragraph) {
 }
 
 /**
- * Leaves the first paragraph in the `excerpt` field of the processed post, empty when nothing is
+ * Leaves the first paragraph of text in the `excerpt` field of the processed post, empty when nothing is
  * left of it. Runs after rehype-katex and before the notes move into the text.
  */
 export function excerpt() {
   /** @param {Node} tree @param {{ data: { astro?: { frontmatter?: Record<string, unknown> } } }} file */
   return (tree, file) => {
     const fields = file.data.astro?.frontmatter;
-    const first = tree.children?.find((node) => node.tagName === 'p');
+    const first = tree.children?.find((node) => node.tagName === 'p' && !isPicture(node));
     if (fields) fields.excerpt = first ? plainText(first) : '';
   };
 }
