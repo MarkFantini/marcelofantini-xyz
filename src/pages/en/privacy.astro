@@ -11,14 +11,15 @@ import Base from '../../layouts/base.astro';
   <article class="prose">
     <h1>Privacy</h1>
     <p>
-      This site counts visits to learn which pages are read and whether they open quickly. It uses
-      no cookies and stores nothing in your browser.
+      This site counts visits to learn which pages are read and whether they open quickly. Two
+      services receive data: PostHog, which does this counting without cookies, and Cloudflare,
+      which delivers the pages, sets a security cookie and takes its own measurements.
     </p>
 
-    <h2>What is measured</h2>
+    <h2>PostHog</h2>
     <p>
-      The counting is done by PostHog, an analytics service, on servers in the United States. For
-      each page you open, it receives:
+      PostHog is an analytics service with servers in the United States. It uses no cookies and
+      stores nothing in your browser. For each page you open, it receives:
     </p>
     <ul>
       <li>the address of the page, the time, and the site you came from;</li>
@@ -27,20 +28,44 @@ import Base from '../../layouts/base.astro';
       <li>your browser, system, type of device, screen size, language and time zone.</li>
     </ul>
     <p>
-      PostHog calculates a code on its own servers that is used only to count visitors. The site
-      does not build a profile of you, record your screen, or log where you click or what you type.
+      PostHog calculates a code on its own servers that is used only to count visitors. On this
+      site, it does not build a profile of you, record your screen, or log where you click or what
+      you type.
     </p>
 
-    <h2>Who else receives data</h2>
+    <h2>Cloudflare</h2>
+    <p>Cloudflare delivers the pages and adds two things to them:</p>
+    <ul>
+      <li>
+        <strong>A security cookie.</strong> An automatic test in the browser helps to tell people from
+        bots. The result is kept in the cookie <code>cf_clearance</code>, which is valid for one
+        year. Cloudflare explains <a
+          href="https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/#cf_clearance-cookie-for-cloudflare-bot-products"
+          >the cookies it uses</a
+        >.
+      </li>
+      <li>
+        <strong>A measurement of visits and speed.</strong> It receives the address of the page, the page
+        you came from, your browser, and how long the page took to open and respond. It also receives
+        which part of the page was slow to appear or to respond to a click. Cloudflare states that this
+        measurement uses no cookies and describes <a
+          href="https://developers.cloudflare.com/web-analytics/data-metrics/core-web-vitals/#information-collected"
+          >what it collects</a
+        >.
+      </li>
+    </ul>
+
+    <h2>IP address and fonts</h2>
     <p>
-      The pages are delivered by Cloudflare. Your IP address reaches Cloudflare and PostHog with
-      each request from your browser. The fonts come from this site itself.
+      Your IP address reaches Cloudflare and PostHog with each request your browser makes to them.
+      The fonts come from this site itself.
     </p>
 
     <h2>If you do not want to be counted</h2>
     <p>
-      Block the address posthog.com with an extension, or turn JavaScript off. The pages keep
-      working.
+      Block the addresses posthog.com and cloudflareinsights.com with an extension. This turns off
+      both measurements, but not the security cookie. With JavaScript turned off, there is no
+      measurement and the security cookie is not set. In both cases, the pages keep working.
     </p>
   </article>
 </Base>
