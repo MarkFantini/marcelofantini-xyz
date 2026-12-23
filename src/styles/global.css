@@ -339,7 +339,7 @@
   .note-ref::after,
   .note-back::after {
     position: absolute;
-    inset: -0.75rem -0.6rem;
+    inset: -0.75rem -0.25rem; /* narrow, or it would cover the number or link beside it */
     content: '';
   }
 
@@ -420,12 +420,14 @@
     order: 1;
   }
 
+  /* The width comes from the file: a small picture is not stretched to the column. */
   figure > img {
     align-self: flex-start;
-    width: auto;
     max-width: 100%;
     height: auto;
     max-height: min(85vh, 42rem);
+    object-fit: contain;
+    object-position: left top;
   }
 
   .image-refs {

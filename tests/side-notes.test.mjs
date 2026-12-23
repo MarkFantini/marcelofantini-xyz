@@ -36,6 +36,18 @@ test('several notes in a paragraph keep their order, each after its number', asy
   assert.ok(item.includes(`Um,${one} dois${two} e três.${three}</div>`));
 });
 
+test('two notes in the same emphasis or after a formula keep their order', async () => {
+  for (const text of ['Um *a[^1] b[^2]* c.', 'Seja $n$[^1][^2] c.', '## T *a[^1] b[^2]*']) {
+    const code = await html(`${text}\n\n[^1]: N.\n\n[^2]: M.`);
+    const [one, two] = [code.indexOf('id="fn-1"'), code.indexOf('id="fn-2"')];
+    assert.ok(one > 0 && one < two, text);
+  }
+});
+
+test('the name of a note may have accents', async () => {
+  assert.ok((await html('Um.[^citação]\n\n[^citação]: N.')).includes(NOTE(1, '<p>N.</p>')));
+});
+
 test('a full stop and a note number stay with the formula before them', async () => {
   const code = await html('Seja $n$.[^1] E $m$ também, com $a = b$.\n\n[^1]: N.');
   assert.match(code, /<span class="together"><span class="katex">/);
@@ -137,5 +149,7 @@ test('what would be lost or shown wrong stops the build', async () => {
   await assert.rejects(html('Um.[^1]\n\n[^1]: N.[^2]\n\n[^2]: M.'), /another note inside/);
   await assert.rejects(html('Um.[^1]\n\n[^1]: ![a](/a.png)'), /an image inside/);
   await assert.rejects(html('![a](https://example.com/a.png)'), /is on another site/);
+  await assert.rejects(html('![a][b]\n\n[b]: https://example.com/a.png'), /is on another site/);
+  await assert.rejects(html('Um.[^1]\n\n[^1]: N.\n\n[^1]: M.'), /Two notes are called \[\^1\]/);
   assert.match(await html('Escreva `[^1]` assim.'), /<code>\[\^1\]<\/code>/);
 });

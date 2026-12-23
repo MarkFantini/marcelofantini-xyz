@@ -42,6 +42,8 @@ export function checkNotes() {
     const used = new Set();
     /** @type {string[]} */
     const defined = [];
+    /** Addresses written apart, as in `![text][name]`. @type {Map<string | undefined, string>} */
+    const addresses = new Map();
     /** @param {string} problem */
     const fail = (problem) => {
       throw new Error(`${problem} (in ${file.path})`);
@@ -56,14 +58,26 @@ export function checkNotes() {
       }
       if (node.type === 'image' || node.type === 'imageReference') {
         if (note) fail(`The note [^${note}] has an image inside`);
-        if (/^(https?:)?\/\//.test(node.url ?? '')) {
-          fail(`The image ${node.url} is on another site. Put the file beside the post`);
+        const url = node.url ?? addresses.get(node.identifier) ?? '';
+        if (/^(https?:)?\/\//.test(url)) {
+          fail(`The image ${url} is on another site. Put the file beside the post`);
         }
       }
-      if (node.type === 'footnoteDefinition') defined.push(node.identifier ?? '');
+      if (node.type === 'footnoteDefinition') {
+        if (defined.includes(node.identifier ?? '')) {
+          fail(`Two notes are called [^${node.identifier}]`);
+        }
+        defined.push(node.identifier ?? '');
+      }
       const inside = node.type === 'footnoteDefinition' ? node.identifier : note;
       node.children?.forEach((child) => visit(child, inside));
     };
+    /** @param {Node} node */
+    const collect = (node) => {
+      if (node.type === 'definition') addresses.set(node.identifier, node.url ?? '');
+      node.children?.forEach(collect);
+    };
+    collect(tree);
     visit(tree);
     const unused = defined.find((id) => !used.has(id));
     if (unused !== undefined) fail(`No text points to the note [^${unused}]`);
@@ -101,10 +115,10 @@ export function sideNotes(labelsOf) {
     const build = (sup) => {
       const link = /** @type {Node} */ (sup.children?.[0]);
       const number = link.children?.[0].value ?? '';
-      const target = decodeURIComponent(String(link.properties?.href).slice(1));
-      const content = globalThis
-        .structuredClone(contents.get(target) ?? [])
-        .filter((node) => !isBlank(node));
+      const target = String(link.properties?.href).slice(1);
+      const source = contents.get(target);
+      if (!source) throw new Error(`The text of note ${number} was not found (in ${file.path})`);
+      const content = globalThis.structuredClone(source).filter((node) => !isBlank(node));
       // A note mentioned twice is repeated beside the second mention.
       const time = (seen.get(target) ?? 0) + 1;
       seen.set(target, time);
@@ -175,7 +189,8 @@ export function sideNotes(labelsOf) {
         const { parent, child: before } = place ?? path[0];
         const siblings = parent.children ?? [];
         let at = siblings.indexOf(before) + 1;
-        while (outside >= 0 && hasClass(siblings[at], 'side-note')) at += 1;
+        // Other notes of the same title, table or emphasis are already there.
+        while (hasClass(siblings[at], 'side-note')) at += 1;
         siblings.splice(at, 0, note);
         if (parent.tagName === 'p') {
           // A paragraph cannot hold a block in HTML: the browser would close it before the note.
