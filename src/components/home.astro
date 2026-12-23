@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/base.astro';
+import { SITE_NAME, type Lang } from '../i18n/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<Base lang={lang} page="home">
+  <h1 class="home-name">{SITE_NAME}</h1>
+</Base>
+
+<style>
+  .home-name {
+    margin-block: 3rem 1rem;
+  }
+</style>

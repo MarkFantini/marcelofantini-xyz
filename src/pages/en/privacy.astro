@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/base.astro';
+---
+
+<Base
+  lang="en"
+  page="privacy"
+  title="Privacy"
+  description="What this site measures about visits, and what it does not do."
+>
+  <article class="prose">
+    <h1>Privacy</h1>
+    <p>
+      This site counts visits to learn which pages are read and whether they open quickly. It uses
+      no cookies and stores nothing in your browser.
+    </p>
+
+    <h2>What is measured</h2>
+    <p>
+      The counting is done by PostHog, an analytics service, on servers in the United States. For
+      each page you open, it receives:
+    </p>
+    <ul>
+      <li>the address of the page, the time, and the site you came from;</li>
+      <li>how long the page stayed open and how far you scrolled;</li>
+      <li>how quickly the page opened and responded;</li>
+      <li>your browser, system, type of device, screen size, language and time zone.</li>
+    </ul>
+    <p>
+      PostHog calculates a code on its own servers that is used only to count visitors. The site
+      does not build a profile of you, record your screen, or log where you click or what you type.
+    </p>
+
+    <h2>Who else receives data</h2>
+    <p>
+      The pages are delivered by Cloudflare. Your IP address reaches Cloudflare and PostHog with
+      each request from your browser. The fonts come from this site itself.
+    </p>
+
+    <h2>If you do not want to be counted</h2>
+    <p>
+      Block the address posthog.com with an extension, or turn JavaScript off. The pages keep
+      working.
+    </p>
+  </article>
+</Base>

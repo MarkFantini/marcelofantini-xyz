@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/base.astro';
+import { site } from '../i18n/site';
+---
+
+{/* One page for every wrong address, so it speaks both languages. */}
+<Base lang="pt" title="Página não encontrada / Page not found">
+  <div class="prose">
+    <h1>Esta página não existe</h1>
+    <p><a href={site.pt.path.home}>Ir para o início</a></p>
+    <div lang="en" class="other">
+      <h2>This page does not exist</h2>
+      <p><a href={site.en.path.home}>Go to the home page</a></p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .other {
+    margin-top: 4rem;
+  }
+
+  .other p {
+    margin-top: 0.9rem;
+  }
+</style>

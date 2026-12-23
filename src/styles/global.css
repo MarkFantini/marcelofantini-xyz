@@ -1,1 +1,178 @@
 @import 'tailwindcss';
+
+/* Direction 4, "numbered box". A box always means a comment, so nothing else on the site gets one. */
+
+:root {
+  color-scheme: light dark;
+
+  --color-page: #ffffff;
+  --color-ink: #22231c;
+  --color-muted: #5b5d50;
+  --color-link: #555c00;
+  --color-rule: #8a9128;
+
+  --font-text: var(--font-site-serif);
+  --font-ui: var(--font-merriweather-sans);
+
+  --text-width: 37rem;
+  --note-width: 17rem;
+  --note-gap: 4.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-page: #1a1b16;
+    --color-ink: #e6e6dc;
+    --color-muted: #abac9e;
+    --color-link: #c9d15a;
+  }
+}
+
+@layer base {
+  body {
+    display: flex;
+    min-height: 100dvh;
+    flex-direction: column;
+    padding-inline: 1.25rem;
+    background: var(--color-page);
+    color: var(--color-ink);
+    font: 370 1.03rem/1.8 var(--font-text);
+  }
+
+  a {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-link);
+    outline-offset: 3px;
+  }
+
+  /* Focus lands here only from the skip link. */
+  main:focus {
+    outline: none;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-ui);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.008em;
+    word-spacing: 0.09em;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: clamp(2.05rem, 5.4vw, 3.1rem);
+    line-height: 1.14;
+  }
+
+  h2 {
+    font-size: 1.4rem;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  .site-header,
+  main,
+  .site-footer {
+    width: 100%;
+    max-width: calc(var(--text-width) + var(--note-gap) + var(--note-width));
+    margin-inline: auto;
+  }
+
+  .site-header,
+  .site-footer {
+    display: flex;
+    gap: 0.5rem 1.5rem;
+    font: 400 0.95rem/1.5 var(--font-ui);
+    word-spacing: 0.09em;
+  }
+
+  .site-header {
+    padding-block: 1.3rem;
+  }
+
+  .site-header a,
+  .site-footer a {
+    padding-block: 0.5rem;
+  }
+
+  .site-name {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .site-name:hover {
+    text-decoration: underline;
+  }
+
+  .site-lang {
+    margin-left: auto;
+  }
+
+  .site-footer {
+    margin-top: auto;
+    padding-block: 4rem 2rem;
+    font-size: 0.86rem;
+  }
+
+  .skip-link {
+    position: absolute;
+    top: 0.5rem;
+    left: -999px;
+    z-index: 1;
+    padding: 0.5rem 1rem;
+    background: var(--color-ink);
+    color: var(--color-page);
+    font-family: var(--font-ui);
+  }
+
+  .skip-link:focus {
+    left: 1rem;
+  }
+
+  /* Running text: air between paragraphs, one column. */
+  .prose {
+    max-width: var(--text-width);
+    margin-top: 2.6rem;
+  }
+
+  .prose > * + * {
+    margin-top: 1.6rem;
+  }
+
+  .prose > * + h2 {
+    margin-top: 3.2rem;
+  }
+
+  .prose > h2 + * {
+    margin-top: 0.9rem;
+  }
+
+  .prose ul {
+    padding-left: 1.3rem;
+    list-style: square;
+  }
+
+  .prose li + li {
+    margin-top: 0.5rem;
+  }
+
+  .prose li::marker {
+    color: var(--color-rule);
+  }
+}

@@ -1,6 +1,6 @@
 ---
-// PostHog analytics without cookies: page views and page leaves (for time on page) only,
-// nothing stored in the browser.
+// PostHog analytics without cookies: page views, page leaves (for time on page) and web vitals (for
+// page speed) only, nothing stored in the browser.
 // The loader is PostHog's official snippet: https://posthog.com/docs/libraries/js
 // Events are dropped unless "Enable cookieless tracking" is on in the PostHog project
 // (Settings > Project > Web analytics).
@@ -66,8 +66,8 @@
       }),
       (e.__SV = 1));
   })(document, window.posthog || []);
-  // Local runs are not visits.
-  if (!['localhost', '127.0.0.1'].includes(location.hostname)) {
+  // Only the public address counts as a visit: local runs and preview links send nothing.
+  if (['marcelofantini.xyz', 'www.marcelofantini.xyz'].includes(location.hostname)) {
     posthog.init(apiKey || '', {
       api_host: apiHost || '',
       defaults: '2026-08-30',
@@ -79,7 +79,7 @@
       rageclick: false,
       capture_dead_clicks: false,
       capture_heatmaps: false,
-      capture_performance: false,
+      capture_performance: false, // web vitals start below
       capture_exceptions: false,
       disable_session_recording: true,
       disable_surveys: true,
@@ -89,5 +89,24 @@
       advanced_disable_flags: true,
       disable_external_dependency_loading: true,
     });
+
+    // PostHog's own web vitals script. It is requested here because PostHog may not load extra
+    // scripts by itself (see above). Web vitals start only once it arrives, so a slow or blocked
+    // script never holds back the page view.
+    const vitals = document.createElement('script');
+    vitals.crossOrigin = 'anonymous';
+    vitals.async = true;
+    vitals.src =
+      (apiHost || '').replace('.i.posthog.com', '-assets.i.posthog.com') + '/static/web-vitals.js';
+    vitals.onload = () =>
+      window.posthog.set_config({
+        // Speed only: not which element of the page each number came from.
+        capture_performance: {
+          web_vitals: true,
+          web_vitals_attribution: false,
+          network_timing: false,
+        },
+      });
+    document.head.append(vitals);
   }
 </script>
