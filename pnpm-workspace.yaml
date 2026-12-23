@@ -3,3 +3,7 @@ allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
+# One KaTeX for the HTML and for its stylesheet: these packages ask for an older one.
+overrides:
+  rehype-katex>katex: ^0.19.1
+  micromark-extension-math>katex: ^0.19.1

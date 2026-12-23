@@ -10,11 +10,15 @@ interface Props {
   page?: Page;
   title?: string;
   description?: string;
+  /** Address of the page in the other language, for pages that are not in the i18n file. */
+  otherPath?: string;
+  noindex?: boolean;
 }
 
-const { lang, page, title, description } = Astro.props;
+const { lang, page, title, description, otherPath, noindex = false } = Astro.props;
 const t = site[lang];
 const other = otherLang(lang);
+const switchPath = page ? site[other].path[page] : otherPath;
 const isHome = page === 'home';
 ---
 
@@ -25,6 +29,7 @@ const isHome = page === 'home';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? `${title} · ${SITE_NAME}` : SITE_NAME}</title>
     {description && <meta name="description" content={description} />}
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1a1b16" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -37,6 +42,7 @@ const isHome = page === 'home';
       cssVariable="--font-site-serif"
       preload={isHome ? false : [{ weight: '300 900', style: 'normal' }]}
     />
+    <slot name="head" />
     <PostHog />
   </head>
   <body>
@@ -51,10 +57,10 @@ const isHome = page === 'home';
         )
       }
       {
-        page && (
+        switchPath && (
           <a
             class="site-lang"
-            href={site[other].path[page]}
+            href={switchPath}
             lang={site[other].htmlLang}
             hreflang={site[other].htmlLang}
           >
@@ -68,7 +74,7 @@ const isHome = page === 'home';
       <a href={t.path.privacy} aria-current={page === 'privacy' ? 'page' : undefined}>{t.privacy}</a
       >
       {
-        !page && (
+        !switchPath && (
           <a href={site[other].path.privacy} lang={site[other].htmlLang}>
             {site[other].privacy}
           </a>

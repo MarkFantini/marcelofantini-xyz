@@ -1,0 +1,14 @@
+---
+// KaTeX's stylesheet, only on pages that have a formula. Its fonts come from this site too.
+import katexStyle from 'katex/dist/katex.min.css?url';
+
+import type { Post } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+}
+
+const hasMath = Astro.props.posts.some(({ entry }) => entry.rendered?.html.includes('"katex"'));
+---
+
+{hasMath && <link rel="stylesheet" href={katexStyle} />}

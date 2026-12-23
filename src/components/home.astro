@@ -1,20 +1,196 @@
 ---
+import { render } from 'astro:content';
+
+import { SITE_NAME, site, type Lang } from '../i18n/site';
 import Base from '../layouts/base.astro';
-import { SITE_NAME, type Lang } from '../i18n/site';
+import { forLang, formatDate, getPosts, isoDate, postName } from '../lib/posts';
+import MathStyle from './math-style.astro';
+import UniqueIds from './unique-ids.astro';
 
 interface Props {
   lang: Lang;
 }
 
+/** Only the newest posts, so that many notes do not leave the article column with gaps. */
+const MAX_ARTICLES = 10;
+const MAX_NOTES = 5;
+
 const { lang } = Astro.props;
+const t = site[lang];
+
+const posts = forLang(await getPosts(), lang);
+const articles = posts.filter(({ data }) => data.type === 'article').slice(0, MAX_ARTICLES);
+const notes = posts.filter(({ data }) => data.type === 'note').slice(0, MAX_NOTES);
+// One list by date. On wide screens the notes move to their own column, beside the articles.
+const items = await Promise.all(
+  posts
+    .filter((post) => articles.includes(post) || notes.includes(post))
+    .map(async (post) => ({
+      ...post,
+      name: postName(post),
+      Content: (await render(post.entry)).Content,
+    })),
+);
 ---
 
-<Base lang={lang} page="home">
+<Base lang={lang} page="home" noindex={items.some((post) => post.isExample)}>
+  <MathStyle slot="head" posts={notes} />
   <h1 class="home-name">{SITE_NAME}</h1>
+  {
+    items.length > 0 && (
+      <ul class="post-list">
+        {items.map(({ data, path, lang: postLang, isExample, slug, name, Content }) => {
+          const date = <time datetime={isoDate(data.date)}>{formatDate(data.date, lang)}</time>;
+          // The tags are in the language of the page, even when the post is not.
+          const tags = [postLang !== lang && t.onlyInOther, isExample && t.exampleTag].filter(
+            Boolean,
+          );
+          const contentLang = postLang === lang ? undefined : site[postLang].htmlLang;
+
+          return data.type === 'article' ? (
+            <li class:list={['article', { first: slug === articles[0].slug }]}>
+              <h2 lang={contentLang}>
+                <a href={path}>{data.title}</a>
+              </h2>
+              <p lang={contentLang}>{data.summary}</p>
+              <p class="post-date">
+                {date}
+                {tags.map((tag) => `, ${tag}`)}
+              </p>
+            </li>
+          ) : (
+            <li class="note">
+              <p class="note-tab">
+                <b>{t.note}</b>
+                <span>
+                  {date}
+                  {tags.map((tag) => `, ${tag}`)}
+                </span>
+              </p>
+              <div class="note-text" lang={contentLang}>
+                {data.link && (
+                  <p>
+                    <a href={data.link}>{data.title}</a>
+                  </p>
+                )}
+                {!data.link && data.title && (
+                  <p>
+                    <b>{data.title}</b>
+                  </p>
+                )}
+                {data.summary ? (
+                  <p>{data.summary}</p>
+                ) : (
+                  <UniqueIds prefix={slug}>
+                    <Content />
+                  </UniqueIds>
+                )}
+              </div>
+              <p class="note-open">
+                <a href={path} aria-label={`${t.openNote}: ${name}`}>
+                  {t.openNote}
+                </a>
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    )
+  }
 </Base>
 
 <style>
   .home-name {
     margin-block: 3rem 1rem;
+  }
+
+  .post-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    margin-top: 3.5rem;
+  }
+
+  .article h2 {
+    font-size: 1.5rem;
+  }
+
+  .article.first h2 {
+    font-size: clamp(1.75rem, 4.2vw, 2.3rem);
+    line-height: 1.16;
+  }
+
+  .article h2 a {
+    color: inherit;
+    text-decoration-color: var(--color-rule);
+    text-underline-offset: 0.14em;
+  }
+
+  .article p {
+    margin-top: 0.6rem;
+  }
+
+  .article .post-date {
+    color: var(--color-muted);
+    font: 400 0.86rem/1.5 var(--font-ui);
+    word-spacing: 0.09em;
+  }
+
+  /* The numbered box of the side notes, with the word in place of the number. */
+  .note-tab {
+    display: flex;
+    border-bottom: 1px solid var(--color-rule);
+    color: var(--color-note);
+    font: 600 0.86rem/1.3 var(--font-ui);
+    word-spacing: 0.09em;
+  }
+
+  .note-tab b {
+    padding: 0.28rem 0.6rem;
+    border: 1px solid var(--color-rule);
+    border-bottom: 0;
+    background: var(--color-note-box);
+    font-weight: 700;
+  }
+
+  .note-tab span {
+    padding: 0.32rem 0 0.28rem 0.6rem;
+  }
+
+  .note-text,
+  .note-open {
+    margin-top: 0.6rem;
+    font: 400 0.9rem/1.6 var(--font-ui);
+    word-spacing: 0.09em;
+    overflow-wrap: break-word;
+  }
+
+  .note-text > :global(* + *) {
+    margin-top: 0.6rem;
+  }
+
+  /* The square that ends the note. The word joiner keeps it on the line of the last word. */
+  .note-text > :global(p:last-child)::after {
+    padding-left: 0.95em;
+    background: linear-gradient(var(--color-rule), var(--color-rule)) right 55% / 0.5em 0.5em
+      no-repeat;
+    content: '\2060';
+  }
+
+  @media (width >= 64rem) {
+    .post-list {
+      grid-template-columns: var(--text-width) var(--note-width);
+      grid-auto-flow: dense;
+      gap: 3.5rem var(--note-gap);
+      align-items: start;
+    }
+
+    .article {
+      grid-column: 1;
+    }
+
+    .note {
+      grid-column: 2;
+    }
   }
 </style>
