@@ -74,7 +74,9 @@ export function checkNotes() {
     };
     /** @param {Node} node */
     const collect = (node) => {
-      if (node.type === 'definition') addresses.set(node.identifier, node.url ?? '');
+      if (node.type === 'definition' && !addresses.has(node.identifier)) {
+        addresses.set(node.identifier, node.url ?? '');
+      }
       node.children?.forEach(collect);
     };
     collect(tree);

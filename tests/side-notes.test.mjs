@@ -150,6 +150,10 @@ test('what would be lost or shown wrong stops the build', async () => {
   await assert.rejects(html('Um.[^1]\n\n[^1]: ![a](/a.png)'), /an image inside/);
   await assert.rejects(html('![a](https://example.com/a.png)'), /is on another site/);
   await assert.rejects(html('![a][b]\n\n[b]: https://example.com/a.png'), /is on another site/);
+  // Of two addresses with the same name, Markdown uses the first.
+  const [far, near] = ['[b]: https://example.com/a.png', '[b]: /a.png'];
+  await assert.rejects(html(`![a][b]\n\n${far}\n\n${near}`), /is on another site/);
+  assert.match(await html(`![a][b]\n\n${near}\n\n${far}`), /<img src="\/a\.png"/);
   await assert.rejects(html('Um.[^1]\n\n[^1]: N.\n\n[^1]: M.'), /Two notes are called \[\^1\]/);
   assert.match(await html('Escreva `[^1]` assim.'), /<code>\[\^1\]<\/code>/);
 });
