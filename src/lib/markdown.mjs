@@ -5,6 +5,7 @@ import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 
 import { checkNotes, figures, markBareLinks, sideNotes } from './side-notes.mjs';
+import { excerpt } from './summary.mjs';
 
 /** @typedef {{ path?: string, messages: { source?: string, line?: number, reason: string, cause?: unknown }[] }} File */
 /** @typedef {{ type: string, value?: string, tagName?: string, properties?: Record<string, unknown>, children?: Node[] }} Node */
@@ -152,6 +153,7 @@ export const markdownOptions = {
   rehypePlugins: [
     rehypeKatex,
     failOnMathError,
+    excerpt,
     keepTogether,
     () => sideNotes(labelsOf),
     figures,
