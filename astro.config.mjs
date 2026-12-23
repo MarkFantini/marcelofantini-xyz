@@ -10,6 +10,9 @@ import { markdownOptions } from './src/lib/markdown.mjs';
 
 // https://astro.build/config
 export default defineConfig({
+  // The public address, also in previews: canonical links, feeds and the sitemap point to it.
+  site: 'https://marcelofantini.xyz',
+
   vite: {
     plugins: [tailwindcss()],
   },

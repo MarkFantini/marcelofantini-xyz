@@ -1,6 +1,7 @@
 // Builds the site as Cloudflare does and reads the result.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -13,15 +14,22 @@ const root = path.resolve(import.meta.dirname, '..');
 const examples = path.join(root, 'src/content/examples');
 const TEXT = /\.(html|css|js|xml|txt|json|svg)$/;
 
-/** @param {string | undefined} branch value of WORKERS_CI_BRANCH, or undefined for a local build */
-async function build(branch) {
+/**
+ * @param {string | undefined} branch value of WORKERS_CI_BRANCH, or undefined for a local build
+ * @param {string[]} options
+ */
+async function build(branch, ...options) {
   const outDir = await mkdtemp(path.join(tmpdir(), 'site-'));
   const env = { ...process.env, WORKERS_CI_BRANCH: branch };
   if (branch === undefined) delete env.WORKERS_CI_BRANCH;
-  await run(process.execPath, ['node_modules/astro/bin/astro.mjs', 'build', '--outDir', outDir], {
-    cwd: root,
-    env,
-  });
+  await run(
+    process.execPath,
+    ['node_modules/astro/bin/astro.mjs', 'build', '--outDir', outDir, ...options],
+    {
+      cwd: root,
+      env,
+    },
+  );
   const files = await readdir(outDir, { recursive: true });
   const read = (file) => readFile(path.join(outDir, file), 'utf8');
   const text = (await Promise.all(files.filter((f) => TEXT.test(f)).map(read))).join('\n');
@@ -45,10 +53,13 @@ const sentences = await Promise.all(
     }),
 );
 
+const hasPosts = existsSync(path.join(root, 'src/content/posts'));
+
 let preview;
 // The preview comes first on purpose: what it leaves in Astro's cache must not reach the next builds.
 before(async () => {
-  preview = await build('feat/any-branch');
+  // Fresh, because the cache does not notice changes in the Markdown plugins.
+  preview = await build('feat/any-branch', '--force');
 });
 after(() => preview.clean());
 
@@ -106,7 +117,73 @@ describe('preview of a branch', () => {
     assert.equal(pt.match(/<li class="note"/g)?.length, 5);
     assert.doesNotMatch(pt, /nota-antiga/);
   });
+
+  test('lists every post of each language once, by year', async () => {
+    for (const lang of ['pt', 'en']) {
+      const html = await preview.read(`${lang}/posts/index.html`);
+      const linked = [...html.matchAll(/<li.*?<a href="\/\w\w\/([^"/]+)\/"/gs)].map(([, s]) => s);
+      assert.deepEqual(linked.sort(), [...slugs].sort(), lang);
+      assert.match(html, /<h2[^>]*>2026<\/h2>/);
+      assert.match(html, /<meta name="robots" content="noindex">/);
+    }
+  });
+
+  test('has a feed for each language with every post', async () => {
+    for (const lang of ['pt', 'en']) {
+      const feed = await preview.read(`${lang}/rss.xml`);
+      assert.equal(feed.match(/<item>/g)?.length, slugs.length, lang);
+      assert.doesNotMatch(feed, /katex|\[\^|\$|&amp;lt;/);
+    }
+    const pt = await preview.read('pt/rss.xml');
+    assert.match(pt, /<title>Note, 15 Dec 2026 \(em inglês, exemplo\)<\/title>/);
+  });
+
+  test('links to the other language only when the page exists', async () => {
+    const both = await preview.read('pt/raiz-quadrada/index.html');
+    assert.match(both, /hreflang="pt-BR" href="[^"]*\/pt\/raiz-quadrada\/"/);
+    assert.match(both, /hreflang="en" href="[^"]*\/en\/raiz-quadrada\/"/);
+    const single = await preview.read('en/only-in-english/index.html');
+    assert.doesNotMatch(single, /<link rel="alternate" hreflang|og:locale:alternate/);
+  });
+
+  test('describes a post to who shares it, without formulas or notes', async () => {
+    const article = await preview.read('pt/raiz-quadrada/index.html');
+    assert.match(article, /property="og:type" content="article"/);
+    assert.match(article, /property="og:description" content="Um algoritmo antigo[^"<$]*"/);
+    const note = await preview.read('pt/nota-so-texto/index.html');
+    assert.match(note, /property="og:description" content="[^"]*não precisa de título\."/);
+    const formula = await preview.read('pt/nota-com-formula/index.html');
+    assert.doesNotMatch(formula, /og:description|name="description"/);
+  });
 });
+
+/**
+ * Every address of the site, in links, feeds and the sitemap, must lead to a file of the build.
+ * @param {Awaited<ReturnType<typeof build>>} site
+ */
+async function checkAddresses({ files, read }) {
+  const origin = 'https://marcelofantini.xyz';
+  for (const file of files.filter((f) => /\.(html|xml)$/.test(f))) {
+    const text = await read(file);
+    const address = `/${file
+      .split(path.sep)
+      .join('/')
+      .replace(/index\.html$/, '')}`;
+    if (file.endsWith('index.html')) {
+      assert.ok(text.includes(`<link rel="canonical" href="${origin}${address}">`), file);
+    }
+    const found = [
+      ...text.matchAll(/ (?:href|content)="([^"#]+)"/g),
+      ...text.matchAll(/<(?:loc|link|guid[^>]*)>([^<]+)</g),
+    ].map(([, url]) => url.replace(origin, ''));
+    for (const url of found.filter((u) => u.startsWith('/'))) {
+      const target = path.join(...url.split('/'), url.endsWith('/') ? 'index.html' : '');
+      assert.ok(files.includes(target), `${url} in ${file}`);
+    }
+  }
+}
+
+test('every address in the preview exists', () => checkAddresses(preview));
 
 for (const [name, branch] of [
   ['public site (main)', 'main'],
@@ -126,5 +203,15 @@ for (const [name, branch] of [
       assert.ok(!site.files.some((f) => path.basename(f).startsWith(name)), picture);
     }
     assert.doesNotMatch(site.text, /class="post-example"/);
+    await checkAddresses(site);
+  });
+
+  // Holds until the first post in src/content/posts/.
+  test(`${name} has no list or feed while there are no posts`, { skip: hasPosts }, async (t) => {
+    const site = await build(branch);
+    t.after(site.clean);
+    assert.ok(!site.files.some((f) => /rss\.xml$|posts/.test(f)));
+    assert.doesNotMatch(site.text, /rss|\/posts\//);
+    assert.equal((await site.read('sitemap.xml')).match(/<loc>/g)?.length, 4);
   });
 }

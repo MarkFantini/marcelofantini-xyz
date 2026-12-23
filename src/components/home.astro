@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 
 import { SITE_NAME, site, type Lang } from '../i18n/site';
 import Base from '../layouts/base.astro';
-import { forLang, formatDate, getPosts, isoDate, postName } from '../lib/posts';
+import { forLang, formatDate, getPosts, isoDate, postName, postTags } from '../lib/posts';
 import MathStyle from './math-style.astro';
 import SideNotes from './side-notes.astro';
 import UniqueIds from './unique-ids.astro';
@@ -29,6 +29,8 @@ const items = await Promise.all(
     .map(async (post) => ({
       ...post,
       name: postName(post),
+      // The tags are in the language of the page, even when the post is not.
+      tags: postTags(post, lang),
       Content: (await render(post.entry)).Content,
     })),
 );
@@ -41,12 +43,8 @@ const items = await Promise.all(
   {
     items.length > 0 && (
       <ul class="post-list">
-        {items.map(({ data, path, lang: postLang, isExample, slug, name, Content }) => {
+        {items.map(({ data, path, lang: postLang, slug, name, tags, Content }) => {
           const date = <time datetime={isoDate(data.date)}>{formatDate(data.date, lang)}</time>;
-          // The tags are in the language of the page, even when the post is not.
-          const tags = [postLang !== lang && t.onlyInOther, isExample && t.exampleTag].filter(
-            Boolean,
-          );
           const contentLang = postLang === lang ? undefined : site[postLang].htmlLang;
 
           return data.type === 'article' ? (
@@ -99,6 +97,13 @@ const items = await Promise.all(
       </ul>
     )
   }
+  {
+    items.length > 0 && (
+      <p class="all-posts">
+        <a href={t.path.posts}>{t.allPosts}</a>
+      </p>
+    )
+  }
 </Base>
 
 <style>
@@ -111,6 +116,12 @@ const items = await Promise.all(
     grid-template-columns: minmax(0, 1fr);
     gap: 3rem;
     margin-top: 3.5rem;
+  }
+
+  .all-posts {
+    margin-top: 3.5rem;
+    font: 400 0.95rem/1.5 var(--font-ui);
+    word-spacing: 0.09em;
   }
 
   .article h2 {

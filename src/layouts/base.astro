@@ -2,23 +2,28 @@
 import { Font } from 'astro:assets';
 import '../styles/global.css';
 import PostHog from '../components/posthog.astro';
-import { SITE_NAME, otherLang, site, type Lang, type Page } from '../i18n/site';
+import Sharing from '../components/sharing.astro';
+import { SITEMAP, SITE_NAME, fullUrl, otherLang, site, type Lang, type Page } from '../i18n/site';
+import { getPosts, type Post } from '../lib/posts';
 
 interface Props {
   lang: Lang;
-  /** Page being shown. The error page has no address of its own, so it leaves this out. */
+  /** Page or post being shown. The error page has no address of its own, so it has neither. */
   page?: Page;
+  post?: Post;
   title?: string;
   description?: string;
-  /** Address of the page in the other language, for pages that are not in the i18n file. */
-  otherPath?: string;
   noindex?: boolean;
 }
 
-const { lang, page, title, description, otherPath, noindex = false } = Astro.props;
+const { lang, page, post, title, description, noindex = false } = Astro.props;
 const t = site[lang];
 const other = otherLang(lang);
-const switchPath = page ? site[other].path[page] : otherPath;
+const path = page ? t.path[page] : post?.path;
+/** The same page in the other language. A post may not have one: then the switch goes home. */
+const translationPath = page ? site[other].path[page] : post?.translationPath;
+const switchPath = translationPath ?? (post && site[other].path.home);
+const hasPosts = (await getPosts()).length > 0;
 const isHome = page === 'home';
 ---
 
@@ -30,6 +35,27 @@ const isHome = page === 'home';
     <title>{title ? `${title} · ${SITE_NAME}` : SITE_NAME}</title>
     {description && <meta name="description" content={description} />}
     {noindex && <meta name="robots" content="noindex" />}
+    {path && <link rel="canonical" href={fullUrl(path)} />}
+    {
+      path && translationPath && (
+        <>
+          <link rel="alternate" hreflang={t.htmlLang} href={fullUrl(path)} />
+          <link rel="alternate" hreflang={site[other].htmlLang} href={fullUrl(translationPath)} />
+        </>
+      )
+    }
+    {
+      hasPosts && (
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title={`${SITE_NAME}: ${t.feedTitle}`}
+          href={t.feed}
+        />
+      )
+    }
+    <link rel="sitemap" type="application/xml" href={SITEMAP} />
+    {path && <Sharing {...{ lang, path, translationPath, title, description, post }} />}
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1a1b16" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

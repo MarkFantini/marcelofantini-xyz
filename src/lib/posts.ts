@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 
-import { site, type Lang } from '../i18n/site';
+import { postPath, site, type Lang } from '../i18n/site';
 
 export interface Post {
   entry: CollectionEntry<'posts'>;
@@ -18,8 +18,6 @@ export interface Post {
 const RESERVED = new Set(
   Object.values(site).flatMap(({ path }) => Object.values(path).map((p) => p.split('/')[2])),
 );
-
-const postPath = (lang: Lang, slug: string) => `/${lang}/${slug}/`;
 
 /** Every post in every language, newest first. */
 export async function getPosts(): Promise<Post[]> {
@@ -68,6 +66,10 @@ const MONTHS = {
 export const formatDate = (date: Date, lang: Lang) =>
   `${date.getUTCDate()} ${MONTHS[lang][date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 
+/** "22 dez." or "22 Dec", for lists already grouped by year. */
+export const formatDay = (date: Date, lang: Lang) =>
+  `${date.getUTCDate()} ${MONTHS[lang][date.getUTCMonth()]}`;
+
 /** Date for the `datetime` attribute. */
 export const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -78,3 +80,15 @@ export const readingMinutes = (markdown = '') =>
 /** Name of a post where a title is needed, as in the browser tab. A note may have none. */
 export const postName = ({ data, lang }: Post) =>
   data.title ?? `${site[lang].note}, ${formatDate(data.date, lang)}`;
+
+/** Plain text about a post: its summary or, in a note without one, how the text starts. */
+export const postSummary = ({ data, entry }: Post): string | undefined => {
+  const processed = entry.rendered?.metadata as { frontmatter?: { excerpt?: string } } | undefined;
+  return data.summary ?? (processed?.frontmatter?.excerpt || undefined);
+};
+
+/** Marks for a post in a list of `lang`: written in the other language, or an example. */
+export const postTags = ({ lang: postLang, isExample }: Post, lang: Lang): string[] => [
+  ...(postLang === lang ? [] : [site[lang].onlyInOther]),
+  ...(isExample ? [site[lang].exampleTag] : []),
+];
