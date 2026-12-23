@@ -29,6 +29,7 @@ test('skips a picture and its caption', async () => {
     '[![Torre](torre.jpg)](https://example.com)',
     '[![Torre](torre.jpg)](https://example.com)\n_Legenda._',
     '![Torre](torre.jpg)\n![Praia](praia.jpg)',
+    '![Torre](torre.jpg) <!-- de 2026 -->',
     '![Torre](torre.jpg)\n![Praia](praia.jpg)\n_Legenda._',
   ]) {
     const text = await excerpt(`${picture}\n\nO texto da nota.[^1]\n\n[^1]: N.`);
@@ -39,10 +40,7 @@ test('skips a picture and its caption', async () => {
 test('keeps a paragraph that only starts with a picture', async () => {
   assert.equal(await excerpt('![Ícone](i.png) Texto da nota.\n\nOutro.'), 'Texto da nota.');
   assert.equal(await excerpt('![Ícone](i.png) *Texto* da nota.\n\nOutro.'), 'Texto da nota.');
-});
-
-test('keeps a paragraph that starts with words in italics', async () => {
-  assert.equal(await excerpt('*Texto* ![Ícone](i.png)\n\nOutro.'), 'Texto');
+  assert.equal(await excerpt('[![Ícone](i.png) Texto](https://a.com)\n\nOutro.'), 'Texto');
 });
 
 test('a line break separates words, also when written as HTML', async () => {

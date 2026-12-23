@@ -21,20 +21,18 @@ const isNoteNumber = (node) => node.properties?.dataFootnoteRef !== undefined;
 const isBreak = (node) =>
   node.tagName === 'br' || (node.type === 'raw' && /^<br\b/i.test(node.value ?? ''));
 
-/** A picture, linked or not. @param {Node} [node] */
-const isImage = (node) => (node?.tagName === 'a' ? node.children?.[0] : node)?.tagName === 'img';
+/** @param {Node} node @returns {boolean} */
+const hasImage = (node) => node.tagName === 'img' || !!node.children?.some(hasImage);
 
-/** Only pictures and their caption in italics. @param {Node} paragraph */
-function isPicture({ children = [] }) {
-  const nodes = children.filter(
-    (node) =>
-      !(node.type === 'text' && !node.value?.trim()) &&
-      !isBreak(node) &&
-      !node.children?.some(isNoteNumber),
-  );
-  const [caption, ...more] = nodes.filter((node) => !isImage(node));
-  return isImage(nodes[0]) && (!caption || caption.tagName === 'em') && !more.length;
-}
+/** @param {Node} node @returns {boolean} */
+const hasWords = (node) =>
+  !isNoteNumber(node) &&
+  ((node.type === 'text' && !!node.value?.trim()) || !!node.children?.some(hasWords));
+
+/** Pictures and nothing to read, apart from a caption in italics. @param {Node} paragraph */
+const isPicture = (paragraph) =>
+  hasImage(paragraph) &&
+  !paragraph.children?.some((node) => node.tagName !== 'em' && hasWords(node));
 
 /**
  * A paragraph as plain text, without note numbers. It ends with "…" before the first formula, at
