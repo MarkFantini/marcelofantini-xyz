@@ -1,7 +1,15 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 
 import { LANGS, SITE_NAME, fullUrl, site, type Lang } from '../../i18n/site';
-import { forLang, getPosts, postName, postSummary, postTags, type Post } from '../../lib/posts';
+import {
+  forLang,
+  getPosts,
+  isoDate,
+  postName,
+  postSummary,
+  postTags,
+  type Post,
+} from '../../lib/posts';
 import { escapeXml, xmlResponse } from '../../lib/xml';
 
 /** Like the page with all posts, the feed only exists when there is something in it. */
@@ -18,11 +26,14 @@ function item(post: Post, lang: Lang) {
   const tags = postTags(post, lang);
   const title = postName(post) + (tags.length > 0 ? ` (${tags.join(', ')})` : '');
   const summary = postSummary(post);
+  // Readers show the date in their own time zone: at midnight GMT it would be the day before in
+  // all the Americas. A post has no hour, so the feed says noon.
+  const published = new Date(`${isoDate(post.data.date)}T12:00Z`);
   return `<item>
 <title>${escapeXml(title)}</title>
 <link>${url}</link>
 <guid isPermaLink="true">${url}</guid>
-<pubDate>${post.data.date.toUTCString()}</pubDate>${
+<pubDate>${published.toUTCString()}</pubDate>${
     // Readers take the description as HTML, so its text is escaped once more.
     summary ? `\n<description>${escapeXml(escapeXml(summary))}</description>` : ''
   }

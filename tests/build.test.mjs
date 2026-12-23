@@ -138,6 +138,11 @@ describe('preview of a branch', () => {
       assert.doesNotMatch(feed, /katex|\[\^/);
     }
     const pt = await preview.read('pt/rss.xml');
+    const [, published] = pt.match(/<title>Nota, 21 dez\. 2026.*?<pubDate>(.*?)</s) ?? [];
+    for (const timeZone of ['America/Sao_Paulo', 'America/Los_Angeles', 'Asia/Tokyo']) {
+      const day = new Date(published).toLocaleDateString('en', { timeZone, day: 'numeric' });
+      assert.equal(day, '21', timeZone);
+    }
     assert.match(pt, /<title>Note, 15 Dec 2026 \(em inglês, exemplo\)<\/title>/);
   });
 

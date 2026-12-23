@@ -22,8 +22,37 @@ test('is the first paragraph, without marks or note numbers', async () => {
 });
 
 test('skips a picture and its caption', async () => {
-  const text = await excerpt('![Torre](torre.jpg)\n_Legenda._\n\nO texto da nota.');
-  assert.equal(text, 'O texto da nota.');
+  for (const picture of [
+    '![Torre](torre.jpg)',
+    '![Torre](torre.jpg)\n_Legenda._',
+    '![Torre](torre.jpg)[^1]\n_Legenda._',
+    '[![Torre](torre.jpg)](https://example.com)',
+    '[![Torre](torre.jpg)](https://example.com)\n_Legenda._',
+    '![Torre](torre.jpg)\n![Praia](praia.jpg)',
+    '![Torre](torre.jpg)\n![Praia](praia.jpg)\n_Legenda._',
+  ]) {
+    const text = await excerpt(`${picture}\n\nO texto da nota.[^1]\n\n[^1]: N.`);
+    assert.equal(text, 'O texto da nota.', picture);
+  }
+});
+
+test('keeps a paragraph that only starts with a picture', async () => {
+  assert.equal(await excerpt('![Ícone](i.png) Texto da nota.\n\nOutro.'), 'Texto da nota.');
+  assert.equal(await excerpt('![Ícone](i.png) *Texto* da nota.\n\nOutro.'), 'Texto da nota.');
+});
+
+test('keeps a paragraph that starts with words in italics', async () => {
+  assert.equal(await excerpt('*Texto* ![Ícone](i.png)\n\nOutro.'), 'Texto');
+});
+
+test('a line break separates words, also when written as HTML', async () => {
+  for (const br of ['  \n', '<br>', '<br />', '<BR/>']) {
+    assert.equal(
+      await excerpt(`Uma linha.${br}Outra <b>linha</b>.`),
+      'Uma linha. Outra linha.',
+      br,
+    );
+  }
 });
 
 test('stops before the first formula', async () => {

@@ -17,9 +17,24 @@ const hasClass = (node, name) => {
 /** @param {Node} node */
 const isNoteNumber = (node) => node.properties?.dataFootnoteRef !== undefined;
 
-/** A picture, with its caption in the next line. @param {Node} paragraph */
-const isPicture = ({ children = [] }) =>
-  children.find((node) => node.type !== 'text' || node.value?.trim())?.tagName === 'img';
+/** HTML written in the Markdown is still raw text here. @param {Node} node */
+const isBreak = (node) =>
+  node.tagName === 'br' || (node.type === 'raw' && /^<br\b/i.test(node.value ?? ''));
+
+/** A picture, linked or not. @param {Node} [node] */
+const isImage = (node) => (node?.tagName === 'a' ? node.children?.[0] : node)?.tagName === 'img';
+
+/** Only pictures and their caption in italics. @param {Node} paragraph */
+function isPicture({ children = [] }) {
+  const nodes = children.filter(
+    (node) =>
+      !(node.type === 'text' && !node.value?.trim()) &&
+      !isBreak(node) &&
+      !node.children?.some(isNoteNumber),
+  );
+  const [caption, ...more] = nodes.filter((node) => !isImage(node));
+  return isImage(nodes[0]) && (!caption || caption.tagName === 'em') && !more.length;
+}
 
 /**
  * A paragraph as plain text, without note numbers. It ends with "…" before the first formula, at
@@ -32,7 +47,7 @@ function plainText(paragraph) {
   const add = (node) => {
     if (hasClass(node, 'katex')) return false;
     if (node.type === 'text') text += node.value ?? '';
-    if (node.tagName === 'br') text += ' ';
+    if (isBreak(node)) text += ' ';
     return isNoteNumber(node) || (node.children ?? []).every(add);
   };
   let complete = add(paragraph);
@@ -47,8 +62,8 @@ function plainText(paragraph) {
 }
 
 /**
- * Leaves the first paragraph of text in the `excerpt` field of the processed post, empty when nothing is
- * left of it. Runs after rehype-katex and before the notes move into the text.
+ * Leaves the first paragraph of text in the `excerpt` field of the processed post, empty when
+ * nothing is left of it. Runs after rehype-katex and before the notes move into the text.
  */
 export function excerpt() {
   /** @param {Node} tree @param {{ data: { astro?: { frontmatter?: Record<string, unknown> } } }} file */
