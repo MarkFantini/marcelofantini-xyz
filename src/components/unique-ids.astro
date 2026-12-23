@@ -6,9 +6,9 @@ interface Props {
 }
 
 const { prefix } = Astro.props;
-const html = (await Astro.slots.render('default')).replace(
-  /( id="| href="#| aria-describedby=")(?=[^"])/g,
-  `$1${prefix}-`,
+const TAG = /<[a-z](?:"[^"]*"|[^">])*>/gi; // only tags, never HTML shown as code
+const html = (await Astro.slots.render('default')).replace(TAG, (tag) =>
+  tag.replace(/( id="| href="#| aria-describedby=")(?=[^"])/g, `$1${prefix}-`),
 );
 ---
 

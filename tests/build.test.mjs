@@ -90,8 +90,12 @@ describe('preview of a branch', () => {
     const ids = [...pt.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id);
     assert.ok(ids.some((id) => id.startsWith('nota-com-formula-')));
     assert.deepEqual(ids, [...new Set(ids)]);
-    for (const [, target] of pt.matchAll(/ href="#([^"]+)"/g))
+    for (const [, target] of pt.matchAll(/<a [^>]*href="#([^"]+)"/g))
       assert.ok(ids.includes(target), target);
+  });
+
+  test('leaves HTML shown as code in a note as it was written', async () => {
+    assert.match(await preview.read('pt/index.html'), /<code>&#x3C;a href="#topo"><\/code>/);
   });
 
   test('shows only the five newest notes on the home page', async () => {
