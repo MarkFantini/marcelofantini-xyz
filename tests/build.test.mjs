@@ -121,6 +121,41 @@ describe('preview of a branch', () => {
     assert.doesNotMatch(pt, /nota-antiga/);
   });
 
+  test('says how finished an article is, in words, with the date of its last review', async () => {
+    const marks = {
+      'pt/titulo-longo': ['idea', 'Estado do texto: Ideia'],
+      'pt/notas-laterais': [
+        'developing',
+        'Estado do texto: Em desenvolvimento, revisto em 21 dez. 2026',
+      ],
+      'en/only-in-english': ['developing', 'State of the text: In progress, revised 14 Dec 2026'],
+      'pt/raiz-quadrada': ['settled', 'Estado do texto: Consolidado, revisto em 22 dez. 2026'],
+      'en/raiz-quadrada': ['settled', 'State of the text: Settled, revised 22 Dec 2026'],
+    };
+    const drawings = new Map();
+    for (const [page, [state, words]] of Object.entries(marks)) {
+      const html = await preview.read(`${page}/index.html`);
+      const found = [...html.matchAll(/<p class="maturity" data-maturity="(\w+)".*?<\/p>/gs)];
+      assert.equal(found.length, 1, page);
+      const [[mark, maturity]] = found;
+      assert.equal(maturity, state, page);
+      assert.ok(html.indexOf('</h1>') < html.indexOf(mark), page);
+      const [svg] = mark.match(/<svg[^>]*aria-hidden="true".*?<\/svg>/s);
+      drawings.set(state, svg);
+      const between = [...mark.matchAll(/>([^<]+)/g)].map(([, part]) => part);
+      const text = between.join('').replace(/\s+/g, ' ').trim();
+      assert.equal(text, words, page);
+      // The review date is not repeated above the title.
+      assert.doesNotMatch(html.slice(0, html.indexOf('<h1')), /revisto em|revised/, page);
+    }
+    assert.equal(new Set(drawings.values()).size, 3);
+  });
+
+  test('puts no maturity on notes or in lists', async () => {
+    for (const page of ['pt/nota-longa', 'en/nota-so-texto', 'pt', 'en', 'pt/posts', 'en/posts'])
+      assert.doesNotMatch(await preview.read(`${page}/index.html`), /data-maturity/, page);
+  });
+
   test('lists every post of each language once, by year', async () => {
     for (const lang of ['pt', 'en']) {
       const html = await preview.read(`${lang}/posts/index.html`);
@@ -225,6 +260,7 @@ for (const [name, branch] of [
       assert.ok(!site.files.some((f) => path.basename(f).startsWith(name)), picture);
     }
     assert.doesNotMatch(site.text, /class="post-example"/);
+    if (!hasPosts) assert.doesNotMatch(site.text, /data-maturity/);
     await checkAddresses(site);
   });
 

@@ -14,6 +14,8 @@ export interface Post {
   translationPath?: string;
 }
 
+export type Maturity = Extract<Post['data'], { type: 'article' }>['maturity'];
+
 /** Page addresses already in use, which a post cannot take. */
 const RESERVED = new Set(
   Object.values(site).flatMap(({ path }) => Object.values(path).map((p) => p.split('/')[2])),
@@ -37,6 +39,13 @@ export async function getPosts(): Promise<Post[]> {
       const translation = files.get(`${folder}/${slug}/${other}`);
       if (translation && translation.data.type !== entry.data.type) {
         throw new Error(`"${slug}" is an article in one language and a note in the other.`);
+      }
+      if (
+        translation?.data.type === 'article' &&
+        entry.data.type === 'article' &&
+        translation.data.maturity !== entry.data.maturity
+      ) {
+        throw new Error(`"${slug}" has a different maturity in each language.`);
       }
       return {
         entry,

@@ -1,5 +1,6 @@
 ---
 type: article
+maturity: settled
 title: A square root is a rectangle that is almost square
 summary: An ancient algorithm for √2, seen as geometry.
 date: 2026-12-20

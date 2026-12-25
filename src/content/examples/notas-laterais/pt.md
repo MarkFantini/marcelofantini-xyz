@@ -1,8 +1,10 @@
 ---
 type: article
+maturity: developing
 title: Notas laterais e imagens
 summary: Página de exemplo com notas longas, fotos e tudo o que pode dar errado ao lado do texto.
 date: 2026-12-05
+updated: 2026-12-21
 ---
 
 Este parágrafo tem três notas seguidas. A primeira é longa,[^longa] a segunda vem logo depois[^segunda] e a terceira fecha a frase.[^terceira] No computador, cada uma desce para não cobrir a anterior.
