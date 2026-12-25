@@ -154,6 +154,20 @@ describe('preview of a branch', () => {
     assert.doesNotMatch(single, /<link rel="alternate" hreflang|og:locale:alternate/);
   });
 
+  test('opens in English for who asks for no language', async () => {
+    const rules = (await preview.read('_redirects')).split('\n').filter((l) => /^[^#]/.test(l));
+    assert.deepEqual(rules, ['/ /en/ 302']);
+    for (const page of ['pt/index.html', 'en/index.html']) {
+      const html = await preview.read(page);
+      assert.match(html, /hreflang="x-default" href="https:\/\/marcelofantini\.xyz\/en\/"/, page);
+    }
+    const home = await preview.read('en/index.html');
+    assert.match(home, /class="site-lang" href="\/pt\/"[^>]*>\s*Português/);
+    const missing = await preview.read('404.html');
+    assert.match(missing, /<html lang="en"/);
+    assert.match(missing, /<h1[^>]*>This page does not exist/);
+  });
+
   test('describes a post to who shares it, without formulas or notes', async () => {
     const article = await preview.read('pt/raiz-quadrada/index.html');
     assert.match(article, /property="og:type" content="article"/);
