@@ -3,7 +3,16 @@ import { Font } from 'astro:assets';
 import '../styles/global.css';
 import PostHog from '../components/posthog.astro';
 import Sharing from '../components/sharing.astro';
-import { SITEMAP, SITE_NAME, fullUrl, otherLang, site, type Lang, type Page } from '../i18n/site';
+import {
+  DEFAULT_LANG,
+  SITEMAP,
+  SITE_NAME,
+  fullUrl,
+  otherLang,
+  site,
+  type Lang,
+  type Page,
+} from '../i18n/site';
 import { getPosts, type Post } from '../lib/posts';
 
 interface Props {
@@ -41,6 +50,11 @@ const isHome = page === 'home';
         <>
           <link rel="alternate" hreflang={t.htmlLang} href={fullUrl(path)} />
           <link rel="alternate" hreflang={site[other].htmlLang} href={fullUrl(translationPath)} />
+          <link
+            rel="alternate"
+            hreflang="x-default"
+            href={fullUrl(lang === DEFAULT_LANG ? path : translationPath)}
+          />
         </>
       )
     }

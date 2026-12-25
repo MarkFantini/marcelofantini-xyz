@@ -53,7 +53,10 @@ export const site = {
 
 export type Page = keyof (typeof site)['pt']['path'];
 
-export const LANGS = ['pt', 'en'] as const satisfies Lang[];
+/** The language of who asks for none. `public/_redirects` sends the bare address to it too. */
+export const DEFAULT_LANG: Lang = 'en';
+
+export const LANGS = ['en', 'pt'] as const satisfies Lang[];
 
 export const SITEMAP = '/sitemap.xml';
 
