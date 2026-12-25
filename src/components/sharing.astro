@@ -1,0 +1,40 @@
+---
+// What a link to the page shows when it is shared (Open Graph). The image is one for the whole site
+// and is served by it.
+import { SITE_NAME, fullUrl, otherLang, site, type Lang } from '../i18n/site';
+import { isoDate, type Post } from '../lib/posts';
+
+interface Props {
+  lang: Lang;
+  path: string;
+  translationPath?: string;
+  title?: string;
+  description?: string;
+  post?: Post;
+}
+
+const { lang, path, translationPath, title = SITE_NAME, description, post } = Astro.props;
+---
+
+<meta property="og:type" content={post ? 'article' : 'website'} />
+<meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:title" content={title} />
+{description && <meta property="og:description" content={description} />}
+<meta property="og:url" content={fullUrl(path)} />
+<meta property="og:locale" content={site[lang].ogLocale} />
+{
+  translationPath && (
+    <meta property="og:locale:alternate" content={site[otherLang(lang)].ogLocale} />
+  )
+}
+<meta property="og:image" content={fullUrl('/share.png')} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={SITE_NAME} />
+{post && <meta property="article:published_time" content={isoDate(post.data.date)} />}
+{
+  post?.data.updated && (
+    <meta property="article:modified_time" content={isoDate(post.data.updated)} />
+  )
+}
+<meta name="twitter:card" content="summary_large_image" />

@@ -2,10 +2,14 @@ export type Lang = 'pt' | 'en';
 
 export const SITE_NAME = 'Marcelo Fantini';
 
-/** Text of the page frame, shared by every page. `path` is the address of each page. */
+/**
+ * Text of the page frame, shared by every page. Every address of the site is defined in this file:
+ * `path` for the pages, `feed` for the feeds, `postPath` for the posts.
+ */
 export const site = {
   pt: {
     htmlLang: 'pt-BR',
+    ogLocale: 'pt_BR',
     name: 'Português',
     skip: 'Ir para o conteúdo',
     privacy: 'Privacidade',
@@ -18,10 +22,15 @@ export const site = {
     onlyInOther: 'em inglês',
     example: 'Texto de exemplo, só para testar o site. Não aparece no endereço público.',
     exampleTag: 'exemplo',
-    path: { home: '/pt/', privacy: '/pt/privacidade/' },
+    allPosts: 'Todos os posts',
+    allPostsDescription: 'Todos os artigos e notas, por ano.',
+    feedTitle: 'Artigos e notas',
+    path: { home: '/pt/', posts: '/pt/posts/', privacy: '/pt/privacidade/' },
+    feed: '/pt/rss.xml',
   },
   en: {
     htmlLang: 'en',
+    ogLocale: 'en_US',
     name: 'English',
     skip: 'Skip to content',
     privacy: 'Privacy',
@@ -34,10 +43,23 @@ export const site = {
     onlyInOther: 'in Portuguese',
     example: 'Example text, only to test the site. It does not appear at the public address.',
     exampleTag: 'example',
-    path: { home: '/en/', privacy: '/en/privacy/' },
+    allPosts: 'All posts',
+    allPostsDescription: 'All articles and notes, by year.',
+    feedTitle: 'Articles and notes',
+    path: { home: '/en/', posts: '/en/posts/', privacy: '/en/privacy/' },
+    feed: '/en/rss.xml',
   },
 } as const;
 
 export type Page = keyof (typeof site)['pt']['path'];
+
+export const LANGS = ['pt', 'en'] as const satisfies Lang[];
+
+export const SITEMAP = '/sitemap.xml';
+
+export const postPath = (lang: Lang, slug: string) => `/${lang}/${slug}/`;
+
+/** Full address, for what is read outside the site. */
+export const fullUrl = (path: string) => new URL(path, import.meta.env.SITE).href;
 
 export const otherLang = (lang: Lang): Lang => (lang === 'pt' ? 'en' : 'pt');

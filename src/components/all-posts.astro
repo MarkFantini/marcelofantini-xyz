@@ -1,0 +1,107 @@
+---
+import { site, type Lang } from '../i18n/site';
+import Base from '../layouts/base.astro';
+import { formatDay, isoDate, postName, postSummary, postTags, type Post } from '../lib/posts';
+
+interface Props {
+  lang: Lang;
+  posts: Post[];
+}
+
+const { lang, posts } = Astro.props;
+const t = site[lang];
+
+const years = Map.groupBy(posts, ({ data }) => data.date.getUTCFullYear());
+---
+
+<Base
+  lang={lang}
+  page="posts"
+  title={t.allPosts}
+  description={t.allPostsDescription}
+  noindex={posts.some((post) => post.isExample)}
+>
+  <h1>{t.allPosts}</h1>
+  {
+    [...years].map(([year, yearPosts]) => (
+      <section aria-labelledby={`year-${year}`}>
+        <h2 id={`year-${year}`}>{year}</h2>
+        <ul>
+          {yearPosts.map((post) => (
+            <li>
+              <time datetime={isoDate(post.data.date)}>{formatDay(post.data.date, lang)}</time>
+              <p>
+                {post.data.type === 'note' && <b class="tag">{t.note}</b>}{' '}
+                <a
+                  href={post.path}
+                  lang={post.lang === lang ? undefined : site[post.lang].htmlLang}
+                  class:list={{ 'no-title': !post.data.title }}
+                >
+                  {/* A note without a title is known by how it starts. */}
+                  {post.data.title ?? postSummary(post)?.replace(/\.$/, '') ?? postName(post)}
+                </a>
+                {postTags(post, lang).map((tag) => (
+                  <span class="mark">, {tag}</span>
+                ))}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+  <p class="feed"><a href={t.feed}>RSS</a></p>
+</Base>
+
+<style>
+  h1 {
+    margin-top: 2.6rem;
+  }
+
+  section,
+  .feed {
+    max-width: var(--text-width);
+    margin-top: 3rem;
+  }
+
+  ul {
+    margin-top: 1rem;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 4.6rem minmax(0, 1fr);
+    align-items: baseline;
+    padding-block: 0.55rem;
+  }
+
+  time,
+  .mark {
+    color: var(--color-muted);
+    font: 400 0.86rem/1.5 var(--font-ui);
+    word-spacing: 0.09em;
+  }
+
+  p {
+    line-height: 1.6;
+    overflow-wrap: break-word;
+  }
+
+  /* The box of the notes, small. */
+  .tag {
+    margin-right: 0.35rem;
+    padding: 0.1rem 0.45rem;
+    border: 1px solid var(--color-rule);
+    background: var(--color-note-box);
+    color: var(--color-note);
+    font: 700 0.78rem/1.3 var(--font-ui);
+  }
+
+  .no-title {
+    font-style: italic;
+  }
+
+  .feed {
+    font: 400 0.95rem/1.5 var(--font-ui);
+  }
+</style>

@@ -1,0 +1,18 @@
+---
+import type { GetStaticPaths } from 'astro';
+
+import AllPosts from '../../components/all-posts.astro';
+import { LANGS } from '../../i18n/site';
+import { forLang, getPosts } from '../../lib/posts';
+
+/** While there are no posts the page does not exist, and nothing links to it. */
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return LANGS.map((lang) => ({
+    params: { lang },
+    props: { lang, posts: forLang(posts, lang) },
+  })).filter(({ props }) => props.posts.length > 0);
+}) satisfies GetStaticPaths;
+---
+
+<AllPosts {...Astro.props} />

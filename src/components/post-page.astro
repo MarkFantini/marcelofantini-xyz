@@ -3,7 +3,14 @@ import { render } from 'astro:content';
 
 import { site } from '../i18n/site';
 import Base from '../layouts/base.astro';
-import { formatDate, isoDate, postName, readingMinutes, type Post } from '../lib/posts';
+import {
+  formatDate,
+  isoDate,
+  postName,
+  postSummary,
+  readingMinutes,
+  type Post,
+} from '../lib/posts';
 import MathStyle from './math-style.astro';
 import SideNotes from './side-notes.astro';
 
@@ -14,7 +21,6 @@ interface Props {
 const { post } = Astro.props;
 const { data, lang, entry } = post;
 const t = site[lang];
-const other = lang === 'pt' ? 'en' : 'pt';
 const { Content } = await render(entry);
 
 const isNote = data.type === 'note';
@@ -22,13 +28,7 @@ const link = data.type === 'note' ? data.link : undefined;
 const name = postName(post);
 ---
 
-<Base
-  lang={lang}
-  title={name}
-  description={data.summary}
-  otherPath={post.translationPath ?? site[other].path.home}
-  noindex={post.isExample}
->
+<Base lang={lang} title={name} description={postSummary(post)} post={post} noindex={post.isExample}>
   <MathStyle slot="head" posts={[post]} />
   <SideNotes slot="head" posts={[post]} />
   <article>
