@@ -23,7 +23,10 @@ const posts = defineCollection({
       title: z.string().min(1),
       summary: z.string().min(1),
       date: z.date(),
+      /** Last review, shown with the maturity. */
       updated: z.date().optional(),
+      /** How finished the text is. Only articles have it: a short note is what it is. */
+      maturity: z.enum(['idea', 'developing', 'settled']),
     }),
     // A short note: a commented link, or just text. The title is the name of what is commented.
     z

@@ -1,5 +1,6 @@
 ---
 type: article
+maturity: settled
 title: A raiz quadrada é um retângulo quase quadrado
 summary: Um algoritmo antigo para calcular √2, visto como geometria.
 date: 2026-12-20

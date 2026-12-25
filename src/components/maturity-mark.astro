@@ -1,0 +1,62 @@
+---
+// How finished an article is, and when it was last reviewed. The square says the same as the name.
+import { site, type Lang } from '../i18n/site';
+import { formatDate, isoDate, type Maturity } from '../lib/posts';
+
+interface Props {
+  lang: Lang;
+  maturity: Maturity;
+  updated?: Date;
+}
+
+const { lang, maturity, updated } = Astro.props;
+const t = site[lang];
+---
+
+<p class="maturity" data-maturity={maturity}>
+  {/* Drawn, not a background, so that it also comes out on paper and in high contrast. */}
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <rect
+      x="1"
+      y="1"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-dasharray={maturity === 'idea' ? '3.5' : undefined}></rect>
+    {maturity === 'developing' && <rect y="8" width="16" height="8" fill="currentColor" />}
+    {maturity === 'settled' && <rect width="16" height="16" fill="currentColor" />}
+  </svg>
+  <span
+    ><span class="sr-only">{t.maturityLabel}: </span><b>{t.maturity[maturity]}</b>{
+      updated && (
+        <>
+          , {t.updated} <time datetime={isoDate(updated)}>{formatDate(updated, lang)}</time>
+        </>
+      )
+    }</span
+  >
+</p>
+
+<style>
+  .maturity {
+    display: flex;
+    gap: 0.55rem;
+    margin-top: 1rem;
+    color: var(--color-note);
+    font: 400 0.95rem/1.5 var(--font-ui);
+    word-spacing: 0.09em;
+  }
+
+  svg {
+    flex: none;
+    width: 0.85em;
+    height: 0.85em;
+    margin-top: 0.33em;
+  }
+
+  time {
+    white-space: nowrap;
+  }
+</style>

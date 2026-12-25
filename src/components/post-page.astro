@@ -12,6 +12,7 @@ import {
   type Post,
 } from '../lib/posts';
 import MathStyle from './math-style.astro';
+import MaturityMark from './maturity-mark.astro';
 import SideNotes from './side-notes.astro';
 
 interface Props {
@@ -40,7 +41,8 @@ const name = postName(post);
             isNote && data.title && t.note,
             data.title && <time datetime={isoDate(data.date)}>{formatDate(data.date, lang)}</time>,
             !isNote && `${readingMinutes(entry.body)} ${t.minutes}`,
-            data.updated && (
+            // An article says it in the mark under the title.
+            isNote && data.updated && (
               <>
                 {t.updated}{' '}
                 <time datetime={isoDate(data.updated)}>{formatDate(data.updated, lang)}</time>
@@ -67,6 +69,11 @@ const name = postName(post);
           )
         }
       </h1>
+      {
+        data.type === 'article' && (
+          <MaturityMark lang={lang} maturity={data.maturity} updated={data.updated} />
+        )
+      }
       {!isNote && <p class="post-summary">{data.summary}</p>}
     </header>
     <div class="prose"><Content /></div>
