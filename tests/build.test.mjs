@@ -142,10 +142,8 @@ describe('preview of a branch', () => {
       assert.ok(html.indexOf('</h1>') < html.indexOf(mark), page);
       const [svg] = mark.match(/<svg[^>]*aria-hidden="true".*?<\/svg>/s);
       drawings.set(state, svg);
-      const text = mark
-        .replace(/<[^>]+>/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
+      const between = [...mark.matchAll(/>([^<]+)/g)].map(([, part]) => part);
+      const text = between.join('').replace(/\s+/g, ' ').trim();
       assert.equal(text, words, page);
       // The review date is not repeated above the title.
       assert.doesNotMatch(html.slice(0, html.indexOf('<h1')), /revisto em|revised/, page);
