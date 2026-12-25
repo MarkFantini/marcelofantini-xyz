@@ -121,39 +121,6 @@ describe('preview of a branch', () => {
     assert.doesNotMatch(pt, /nota-antiga/);
   });
 
-  test('lists every post of each language once, by year', async () => {
-    for (const lang of ['pt', 'en']) {
-      const html = await preview.read(`${lang}/posts/index.html`);
-      const linked = [...html.matchAll(/<li.*?<a href="\/\w\w\/([^"/]+)\/"/gs)].map(([, s]) => s);
-      assert.deepEqual(linked.sort(), [...allSlugs].sort(), lang);
-      assert.match(html, /<h2[^>]*>2026<\/h2>/);
-      assert.match(html, /<meta name="robots" content="noindex">/);
-    }
-  });
-
-  test('has a feed for each language with every post', async () => {
-    for (const lang of ['pt', 'en']) {
-      const feed = await preview.read(`${lang}/rss.xml`);
-      assert.equal(feed.match(/<item>/g)?.length, allSlugs.length, lang);
-      assert.doesNotMatch(feed, /katex|\[\^/);
-    }
-    const pt = await preview.read('pt/rss.xml');
-    const [, published] = pt.match(/<title>Nota, 21 dez\. 2026.*?<pubDate>(.*?)</s) ?? [];
-    for (const timeZone of ['America/Sao_Paulo', 'America/Los_Angeles', 'Asia/Tokyo']) {
-      const day = new Date(published).toLocaleDateString('en', { timeZone, day: 'numeric' });
-      assert.equal(day, '21', timeZone);
-    }
-    assert.match(pt, /<title>Note, 15 Dec 2026 \(em inglês, exemplo\)<\/title>/);
-  });
-
-  test('links to the other language only when the page exists', async () => {
-    const both = await preview.read('pt/raiz-quadrada/index.html');
-    assert.match(both, /hreflang="pt-BR" href="[^"]*\/pt\/raiz-quadrada\/"/);
-    assert.match(both, /hreflang="en" href="[^"]*\/en\/raiz-quadrada\/"/);
-    const single = await preview.read('en/only-in-english/index.html');
-    assert.doesNotMatch(single, /<link rel="alternate" hreflang|og:locale:alternate/);
-  });
-
   test('says how finished an article is, in words, with the date of its last review', async () => {
     const marks = {
       'pt/titulo-longo': ['idea', 'Estado do texto: Ideia'],
@@ -189,6 +156,39 @@ describe('preview of a branch', () => {
   test('puts no maturity on notes or in lists', async () => {
     for (const page of ['pt/nota-longa', 'en/nota-so-texto', 'pt', 'en', 'pt/posts', 'en/posts'])
       assert.doesNotMatch(await preview.read(`${page}/index.html`), /data-maturity/, page);
+  });
+
+  test('lists every post of each language once, by year', async () => {
+    for (const lang of ['pt', 'en']) {
+      const html = await preview.read(`${lang}/posts/index.html`);
+      const linked = [...html.matchAll(/<li.*?<a href="\/\w\w\/([^"/]+)\/"/gs)].map(([, s]) => s);
+      assert.deepEqual(linked.sort(), [...allSlugs].sort(), lang);
+      assert.match(html, /<h2[^>]*>2026<\/h2>/);
+      assert.match(html, /<meta name="robots" content="noindex">/);
+    }
+  });
+
+  test('has a feed for each language with every post', async () => {
+    for (const lang of ['pt', 'en']) {
+      const feed = await preview.read(`${lang}/rss.xml`);
+      assert.equal(feed.match(/<item>/g)?.length, allSlugs.length, lang);
+      assert.doesNotMatch(feed, /katex|\[\^/);
+    }
+    const pt = await preview.read('pt/rss.xml');
+    const [, published] = pt.match(/<title>Nota, 21 dez\. 2026.*?<pubDate>(.*?)</s) ?? [];
+    for (const timeZone of ['America/Sao_Paulo', 'America/Los_Angeles', 'Asia/Tokyo']) {
+      const day = new Date(published).toLocaleDateString('en', { timeZone, day: 'numeric' });
+      assert.equal(day, '21', timeZone);
+    }
+    assert.match(pt, /<title>Note, 15 Dec 2026 \(em inglês, exemplo\)<\/title>/);
+  });
+
+  test('links to the other language only when the page exists', async () => {
+    const both = await preview.read('pt/raiz-quadrada/index.html');
+    assert.match(both, /hreflang="pt-BR" href="[^"]*\/pt\/raiz-quadrada\/"/);
+    assert.match(both, /hreflang="en" href="[^"]*\/en\/raiz-quadrada\/"/);
+    const single = await preview.read('en/only-in-english/index.html');
+    assert.doesNotMatch(single, /<link rel="alternate" hreflang|og:locale:alternate/);
   });
 
   test('describes a post to who shares it, without formulas or notes', async () => {
